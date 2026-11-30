@@ -1,0 +1,182 @@
+{
+ "koala": {
+  "by": "Diliff",
+  "lic": "CC BY-SA 3.0",
+  "file": "Koala_climbing_tree.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Koala_climbing_tree.jpg"
+ },
+ "kangaroo": {
+  "by": "JJ Harrison",
+  "lic": "CC BY-SA 4.0",
+  "file": "Macropus giganteus - Brunkerville.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Macropus_giganteus_-_Brunkerville.jpg"
+ },
+ "wombat": {
+  "by": "JJ Harrison",
+  "lic": "CC BY-SA 3.0",
+  "file": "Vombatus_ursinus_-Maria_Island_National_Park.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Vombatus_ursinus_-Maria_Island_National_Park.jpg"
+ },
+ "platypus": {
+  "by": "Charles J. Sharp",
+  "lic": "CC BY-SA 4.0",
+  "file": "Duck-billed_platypus_(Ornithorhynchus_anatinus)_Scottsdale.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Duck-billed_platypus_(Ornithorhynchus_anatinus)_Scottsdale.jpg"
+ },
+ "echidna": {
+  "by": "Charles J. Sharp",
+  "lic": "CC BY-SA 4.0",
+  "file": "Short-beaked echidna (Tachyglossus aculeatus setosus) Scottsdale.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Short-beaked_echidna_(Tachyglossus_aculeatus_setosus)_Scottsdale.jpg"
+ },
+ "emu": {
+  "by": "JJ Harrison",
+  "lic": "CC BY-SA 4.0",
+  "file": "Emu_1_-_Tidbinbilla.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Emu_1_-_Tidbinbilla.jpg"
+ },
+ "kookaburra": {
+  "by": "Paulweberphoto",
+  "lic": "CC BY 4.0",
+  "file": "Laughing_Kookaburra_1.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Laughing_Kookaburra_1.jpg"
+ },
+ "dingo": {
+  "by": "Charles J. Sharp",
+  "lic": "CC BY-SA 4.0",
+  "file": "Dingo_(Canis_lupus_dingo)_Kakadu_2.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Dingo_(Canis_lupus_dingo)_Kakadu_2.jpg"
+ },
+ "quokka": {
+  "by": "Christophe95",
+  "lic": "CC BY-SA 4.0",
+  "file": "Setonix_brachyurus_on_Rottnest_Island_1.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Setonix_brachyurus_on_Rottnest_Island_1.jpg"
+ },
+ "wallaby": {
+  "by": "Noodle snacks",
+  "lic": "CC BY-SA 3.0",
+  "file": "Macropus_rufogriseus_rufogriseus_Bruny.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Macropus_rufogriseus_rufogriseus_Bruny.jpg"
+ },
+ "cassowary": {
+  "by": "Summerdrought",
+  "lic": "CC BY-SA 4.0",
+  "file": "Southern_Cassowary_7071.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Southern_Cassowary_7071.jpg"
+ },
+ "crocodile": {
+  "by": "Molly Ebersold, St. Augustine Alligator Farm",
+  "lic": "Public domain",
+  "file": "SaltwaterCrocodile('Maximo').jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:SaltwaterCrocodile(%27Maximo%27).jpg"
+ },
+ "cockatoo": {
+  "by": "JJ Harrison",
+  "lic": "CC BY-SA 3.0",
+  "file": "Cacatua_galerita_Tas_2.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Cacatua_galerita_Tas_2.jpg"
+ },
+ "lyrebird": {
+  "by": "John Manger, CSIRO",
+  "lic": "CC BY 3.0",
+  "file": "CSIRO ScienceImage 10356 Superb Lyrebird.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_10356_Superb_Lyrebird.jpg"
+ },
+ "bilby": {
+  "by": "Dcoetzee",
+  "lic": "Public domain",
+  "file": "Bilby_at_Sydney_Wildlife_World.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Bilby_at_Sydney_Wildlife_World.jpg"
+ },
+ "numbat": {
+  "by": "JJ Harrison",
+  "lic": "CC BY-SA 4.0",
+  "file": "Numbat,_Dryandra_Woodland,_Western_Australia.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Numbat,_Dryandra_Woodland,_Western_Australia.jpg"
+ },
+ "possum": {
+  "by": "JJ Harrison",
+  "lic": "CC BY-SA 2.5",
+  "file": "Trichosurus_vulpecula_1.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Trichosurus_vulpecula_1.jpg"
+ },
+ "goanna": {
+  "by": "Bidgee",
+  "lic": "CC BY-SA 3.0 au",
+  "file": "Lace_monitor_(Varanus_varius),_photographed_in_the_Kindra_State_Forest.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Lace_monitor_(Varanus_varius),_photographed_in_the_Kindra_State_Forest.jpg"
+ },
+ "black swan": {
+  "by": "Charles J. Sharp",
+  "lic": "CC BY-SA 4.0",
+  "file": "Black_swan_(Cygnus_atratus)_Scottsdale.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Black_swan_(Cygnus_atratus)_Scottsdale.jpg"
+ },
+ "pelican": {
+  "by": "JJ Harrison",
+  "lic": "CC BY-SA 4.0",
+  "file": "Pelecanus_conspicillatus_-_Doughboy_Head.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Pelecanus_conspicillatus_-_Doughboy_Head.jpg"
+ },
+ "penguin": {
+  "by": "JJ Harrison",
+  "lic": "CC BY-SA 3.0",
+  "file": "Eudyptula_minor_Bruny_1.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Eudyptula_minor_Bruny_1.jpg"
+ },
+ "dugong": {
+  "by": "Gejuni",
+  "lic": "CC BY-SA 3.0 de",
+  "file": "Dugong.JPG",
+  "src": "https://commons.wikimedia.org/wiki/File:Dugong.JPG"
+ },
+ "turtle": {
+  "by": "Charles J. Sharp",
+  "lic": "CC BY-SA 4.0",
+  "file": "Green_sea_turtle_(Chelonia_mydas)_Moorea.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Green_sea_turtle_(Chelonia_mydas)_Moorea.jpg"
+ },
+ "galah": {
+  "by": "Charles J. Sharp",
+  "lic": "CC BY-SA 4.0",
+  "file": "Galah_(Eolophus_roseicapilla_albiceps)_male_Adelaide.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Galah_(Eolophus_roseicapilla_albiceps)_male_Adelaide.jpg"
+ },
+ "budgie": {
+  "by": "Richard.Fisher",
+  "lic": "CC BY 2.0",
+  "file": "Melopsittacus undulatus Alice Springs Desert Park (crop 2).jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Melopsittacus_undulatus_Alice_Springs_Desert_Park_(crop_2).jpg"
+ },
+ "quoll": {
+  "by": "pimelea",
+  "lic": "CC BY 4.0",
+  "file": "Dasyurus_maculatus_398569942.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Dasyurus_maculatus_398569942.jpg"
+ },
+ "lorikeet": {
+  "by": "Charles J. Sharp",
+  "lic": "CC BY-SA 4.0",
+  "file": "Rainbow_lorikeet_(Trichoglossus_moluccanus_moluccanus)_Sydney.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Rainbow_lorikeet_(Trichoglossus_moluccanus_moluccanus)_Sydney.jpg"
+ },
+ "sugar glider": {
+  "by": "patrickkavanagh",
+  "lic": "CC BY 2.0",
+  "file": "Sugar Glider (Petaurus breviceps).jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Sugar_Glider_(Petaurus_breviceps).jpg"
+ },
+ "Tasmanian devil": {
+  "by": "JJ Harrison",
+  "lic": "CC BY-SA 3.0",
+  "file": "Sarcophilus_harrisii_taranna.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Sarcophilus_harrisii_taranna.jpg"
+ },
+ "thorny devil": {
+  "by": "Bäras",
+  "lic": "CC BY-SA 3.0",
+  "file": "Thornydevil.jpg",
+  "src": "https://commons.wikimedia.org/wiki/File:Thornydevil.jpg"
+ }
+}

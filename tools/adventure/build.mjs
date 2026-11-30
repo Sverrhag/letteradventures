@@ -5,7 +5,7 @@
 // Writes <game folder>/data.js (what the game loads) and tools/adventure/clips.json (what
 // tools/adventure/record.py records). Stops if a sentence uses a word that no level has taught yet,
 // so that the course never asks for something it has not shown.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,7 +18,7 @@ export const clipId = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i
 export const svSaid = s => s.replace(/\s*\([^)]*\)/g, '').replace(/\//g, ', ').trim();
 const tokens = s => s.toLowerCase().replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
 
-const data = { praise: [], praiseSv: [], streak: {}, inst: {}, ui: {}, named: {}, perk: {}, facts: [], saga: [], rhymes: [], worlds: [], levels: [] }, known = new Set(), problems = [];
+const data = { praise: [], praiseSv: [], streak: {}, inst: {}, ui: {}, named: {}, perk: {}, facts: [], saga: [], rhymes: [], oz: [], worlds: [], levels: [] }, known = new Set(), problems = [];
 let level = null, chant = null;
 const knows = t => known.has(t) || [t.replace(/s$/, ''), t.replace(/es$/, ''), t.replace(/ing$/, ''), t.replace(/ing$/, 'e')].some(b => b !== t && known.has(b));
 for (const raw of readFileSync(join(here, 'content.txt'), 'utf8').split(/\r?\n/)) {
@@ -36,6 +36,7 @@ for (const raw of readFileSync(join(here, 'content.txt'), 'utf8').split(/\r?\n/)
   else if (kind === 'e') data.saga.push(line.slice(2).trim());
   else if (kind === 'C') data.rhymes.push(chant = { key: cells[0], em: cells[1], title: cells[2], kind: cells[3], more: (cells[4] || '').split(' ').filter(Boolean), lines: [] });
   else if (kind === 'c') chant.lines.push(chant.kind === 'seq' ? ['', cells[0], cells[1], cells[0]] : [cells[0], cells[1], cells[2], cells[3] || `${cells[0]} ${cells[1]}`]);
+  else if (kind === 'A') data.oz.push({ en: cells[0], sv: cells[1], fact: cells[2], img: cells[0].toLowerCase().replace(/ /g, '-') });
   else if (kind === 'W') data.worlds.push({ name: cells[0], em: cells[1] });
   else if (kind === 'L') data.levels.push(level = { w: data.worlds.length - 1, title: cells[0], words: [], sents: [] });
   else if (kind === 'w') { level.words.push(cells); tokens(cells[0]).forEach(t => known.add(t)); }
@@ -50,6 +51,9 @@ for (const [i, l] of data.levels.entries()) {
 // A chant is also said in one go: its lines with commas between.
 for (const r of data.rhymes) { r.all = r.lines.every(l => /^\S+'\S+$/.test(l[3])) ? '' : r.lines.map(l => l[3]).join(', ') + '.'; /* short forms in a row are slurred by the voice: the game says them line by line */ if (!['pair', 'seq'].includes(r.kind) || r.lines.length < 4 || r.lines.some(l => !l[1] || !l[2])) problems.push(`chant ${r.key}: incomplete`); }
 if (new Set(data.rhymes.map(r => r.key)).size !== data.rhymes.length) problems.push('two chants with one key');
+// The animals of the spelling game: each has a photo, and who took it is shown in the game.
+const photos = JSON.parse(readFileSync(join(here, 'photos.json'), 'utf8'));
+for (const a of data.oz) { const p = photos[a.en]; if (!p || !a.sv || !a.fact || !existsSync(join(root, GAME, 'oz', a.img + '.jpg'))) problems.push(`animal ${a.en}: no photo, credit, Swedish name or fact`); else Object.assign(a, { by: p.by, lic: p.lic, file: p.file }); }
 if (data.saga.length !== data.levels.length) problems.push('the tale needs one chapter for each level');
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 
@@ -63,6 +67,7 @@ for (const l of data.levels) {
   for (const [en, sv] of l.words) { add('en', en, true); add('sv', `betyder ${svSaid(sv)}.`, false); add('sv', `Ordet är ${svSaid(sv)}.`, false); }
   for (const [en, sv] of l.sents) { add('en', en, false); add('sv', sv, false); }
 }
+for (const a of data.oz) { add('en', a.en, true); add('sv', `betyder ${a.sv}.`, false); add('sv', a.fact, false); }
 for (const r of data.rhymes) { if (r.all) add('en', r.all, false); for (const l of r.lines) { add('en', l[3], true); add('sv', `betyder ${svSaid(l[2])}.`, false); } }
 // ---- The journey: places.txt ----
 const J = { start: null, parts: [] };

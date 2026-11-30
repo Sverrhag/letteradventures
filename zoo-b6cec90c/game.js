@@ -48,13 +48,13 @@ const CONF = [['is', 'are', 'am', 'be'], ['a', 'an', 'the'], ['he', 'she', 'it',
 
 // ---- What is kept ----
 const KEY = 'zoo1';
-const DEF = { name: null, done: {}, tix: 0, coins: 0, own: [], told: {}, route: {}, gold: {}, stat: {}, run: null, hi: {}, rhyme: {}, set: { voice: 'a', pal: 0, pet: '🦘', hat: '', wear: [], snd: 'pling', silly: true, sv: true } };
+const DEF = { name: null, done: {}, tix: 0, coins: 0, own: [], told: {}, route: {}, gold: {}, stat: {}, run: null, hi: {}, rhyme: {}, oz: {}, set: { voice: 'a', pal: 0, pet: '🦘', hat: '', wear: [], snd: 'pling', silly: true, sv: true } };
 let S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && typeof s === 'object' ? Object.assign({}, DEF, s, { set: Object.assign({}, DEF.set, s.set) }) : structuredClone(DEF); } catch { return structuredClone(DEF); } })();
 if (S.run && (!S.run.st || !S.run.v)) S.run = null;
 S.own = [...S.own]; S.told = Object.assign({}, S.told); S.route = Object.assign({}, S.route); S.gold = Object.assign({}, S.gold);
 // What the friend wears: up to three things. Before, it was one (set.hat), which is taken over.
 S.set.wear = Array.isArray(S.set.wear) && S.set.wear !== DEF.set.wear ? S.set.wear.slice(0, 3) : S.set.hat ? [S.set.hat] : [];
-const wear = h => { const w = S.set.wear, i = w.indexOf(h); if (i >= 0) w.splice(i, 1); else { w.push(h); if (w.length > 3) w.shift(); } save(); }; S.rhyme = Object.assign({}, S.rhyme);
+const wear = h => { const w = S.set.wear, i = w.indexOf(h); if (i >= 0) w.splice(i, 1); else { w.push(h); if (w.length > 3) w.shift(); } save(); }; S.rhyme = Object.assign({}, S.rhyme); S.oz = Object.assign({}, S.oz);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const stars = () => Object.values(S.done).reduce((a, b) => a + b, 0);
 const open = li => li === 0 || S.done[li - 1] > 0;
@@ -227,11 +227,11 @@ function map(view) {
   // Where the traveller is: between two stops, a quarter of the way further for every stage done.
   if (!allDone) { const a = fromOf(nx), b = stopOf(nx), t = (S.run && S.run.li === nx ? S.run.s : 0) / 4, here = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; if (inside(here)) html += `<span class="me2" style="${at(here)}">${S.set.pet}</span>`; }
   const pick1 = !allDone && !routeOf(Math.floor(nx / 10));
-  html += `<button class="btn big cta" id="bGo">${allDone ? '🏆 Visa diplomet' : pick1 ? '🔀 Välj väg' : `Fortsätt resan mot ${esc(stopOf(nx).n)} ➜`}</button><button class="rhy" id="bRhyme">🎵 Ramsor${D.rhymes.some(r => !S.rhyme[r.key]) ? '<i>✨</i>' : ''}</button><span class="chip left">${allDone ? 'Framme i Gold Coast! 🏁' : `🏁 ${stopOf(nx).st ? leftKm(nx) : ''} km kvar`}</span>`;
+  html += `<button class="btn big cta" id="bGo">${allDone ? '🏆 Visa diplomet' : pick1 ? '🔀 Välj väg' : `Fortsätt resan mot ${esc(stopOf(nx).n)} ➜`}</button><span class="bonus"><button class="rhy" id="bOz">🦘 Djur i Australien${D.oz.some(a => !S.oz[a.en]) ? '<i>✨</i>' : ''}</button><button class="rhy" id="bRhyme">🎵 Ramsor${D.rhymes.some(r => !S.rhyme[r.key]) ? '<i>✨</i>' : ''}</button></span><span class="chip left">${allDone ? 'Framme i Gold Coast! 🏁' : `🏁 ${stopOf(nx).st ? leftKm(nx) : ''} km kvar`}</span>`;
   box.innerHTML = html;
   on('[data-li]', el => { const li = +el.dataset.li; if (!open(li)) { SFX.bad(); return; } go(li); });
   $('#bGo').onclick = () => allDone ? diploma() : go(nx);
-  $('#bMini').onclick = mini; $('#bAlbum').onclick = album; $('#bSet').onclick = settings; $('#bShop').onclick = () => shop(true); $('#bRhyme').onclick = () => { SFX.pop(); rhymes(true); };
+  $('#bMini').onclick = mini; $('#bAlbum').onclick = album; $('#bSet').onclick = settings; $('#bShop').onclick = () => shop(true); $('#bRhyme').onclick = () => { SFX.pop(); rhymes(true); }; $('#bOz').onclick = () => { SFX.pop(); ozHub(true); };
   if (touched && !mapTold) { mapTold = true; chain(() => Promise.race([nameLoading, new Promise(r => setTimeout(r, 1500))]).then(() => sayNamed('hi')), () => tell('map')); }
 }
 // How far it is left, as the voice last said it.
@@ -391,9 +391,15 @@ function play() {
   }
 }
 
+// The next fact: one that has not been told yet. When all have been told, they start over. New facts are added last in content.txt.
+function nextFact() {
+  let seen = Array.isArray(S.fseen) ? S.fseen.filter(i => i < D.facts.length) : [], left = D.facts.map((_, i) => i).filter(i => !seen.includes(i));
+  if (!left.length) { seen = seen.slice(-10); left = D.facts.map((_, i) => i).filter(i => !seen.includes(i)); }
+  const i = pick(left); seen.push(i); S.fseen = seen; return D.facts[i];
+}
 // A stage is done: a break game ticket, and a funny fact about an animal.
 function stageDone() {
-  const R = S.run, L = D.levels[R.li], n = R.s + 1, of = R.st.length, fact = pick(D.facts), a = fromOf(R.li), b = stopOf(R.li), closer = b.st[Math.min(n, 3) - 1], perfect = !R.sm;
+  const R = S.run, L = D.levels[R.li], n = R.s + 1, of = R.st.length, fact = nextFact(), a = fromOf(R.li), b = stopOf(R.li), closer = b.st[Math.min(n, 3) - 1], perfect = !R.sm;
   R.s++; R.p = 0; R.sm = 0; if (R.first) S.tix++; save();
   show('stage', `<div class="center"><div class="pic dance"><span>${S.set.pet}</span><span>🎉</span><span>${STICKERS[R.li][0]}</span></div><h1>${S.name ? `Bra jobbat, ${esc(S.name)}! ` : ''}Etapp ${n} av ${of} klar!${perfect ? ' 🌟 Alla rätt!' : ''}</h1>
     <div class="leg"><span>${a.e}</span><i style="--f:${n / of}"><b>${S.set.pet}</b></i><span>${b.e}</span></div><div class="dots" hidden></div>
@@ -474,7 +480,7 @@ function settings() {
 // For the grown-up: what has been done, and what has been hardest.
 function adult() {
   const hard = Object.entries(S.stat).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, n]) => { const m = /^(\w)(\d+)\.(\d+)$/.exec(k), it = item({ t: m[1], li: +m[2], i: +m[3] }); return `<tr><td>${esc(it[0])}</td><td>${esc(it[1])}</td><td>${n}</td></tr>`; }).join('');
-  $('#adult').innerHTML = `<div class="card" style="margin:1em auto;max-width:52em"><p><b>${Object.keys(S.done).length} av 50 nivåer klara</b> · ${stars()} stjärnor av 150 · pausspel kvar: ${S.tix} · ramsor: ${Object.keys(S.rhyme).length} av ${D.rhymes.length} klara</p>
+  $('#adult').innerHTML = `<div class="card" style="margin:1em auto;max-width:52em"><p><b>${Object.keys(S.done).length} av 50 nivåer klara</b> · ${stars()} stjärnor av 150 · pausspel kvar: ${S.tix} · ramsor: ${Object.keys(S.rhyme).length} av ${D.rhymes.length} klara · djur i Australien: ${Object.keys(S.oz).length} av ${D.oz.length} stavade</p>
     <table><tr><th>Svårast just nu</th><th></th><th>Fel</th></tr>${hard || '<tr><td colspan="3">Inga fel sparade.</td></tr>'}</table>
     <p class="pick" style="justify-content:center"><button id="aNext">Lås upp nästa nivå</button><button id="aReset">Nollställ allt (tryck två gånger)</button></p></div>`;
   $('#aNext').onclick = () => { const n = nextLevel(); if (!S.done[n]) { S.done[n] = 1; if (S.run && S.run.li === n) S.run = null; save(); } adult(); };
@@ -603,6 +609,97 @@ function rhyme(key) {
     $('#bG').onclick = () => { const n = perfect ? 20 + rnd(16) : 5 + rnd(11); S.coins += n; save(); $('#bG').classList.add('open'); $('#bG').textContent = '🪙'; $('#bG').disabled = true;
       $('#cW').textContent = `Du fick ${n} mynt!${ticket ? ' Och ett pausspel! 🎮' : ''}`; $('#cF').hidden = false; SFX.fanfare(); rain(['🪙', '⭐'], 18); chain(() => sayNamed('gift'), () => sayEn(pick(D.praise)[0])); };
     $('#bN').onclick = () => rhymes(); $('#bA').onclick = () => rhyme(key); if ($('#bM')) $('#bM').onclick = mini; $('#bK').onclick = () => map();
+  }
+  step();
+}
+
+// ---- Animals of Australia: real photos, and how their names are spelled in English ----
+// Each animal is looked at and listened to, then its missing letters are filled in, then the whole name is spelled.
+// What is kept: S.oz[name] = { s: stars, n: times }.
+const ozImg = a => `oz/${a.img}.jpg`;
+function ozHub(hello) {
+  const tot = D.oz.reduce((n, a) => n + ((S.oz[a.en] || {}).s || 0), 0);
+  show('ozhub', `<div class="top"><button class="chip" id="bX">← Kartan</button><h1>🦘 Djur i Australien</h1><span class="chip">⭐ ${tot}/${D.oz.length * 3}</span><span class="chip">🪙 ${S.coins}</span></div>
+    <div class="scroll"><div class="center" style="overflow:visible"><p>Titta på djuret, lyssna och lär dig stava dess namn på engelska. Du får mynt för varje ord och ett paket för varje djur.</p>
+    <div class="grid">${D.oz.map((a, i) => { const m = S.oz[a.en]; return `<button class="card ware ph ${m ? 'mine' : ''}" data-a="${i}"><img src="${ozImg(a)}" alt="" loading="lazy"><span class="nm">${esc(a.en)}</span><span class="wt">${esc(a.sv)}</span><small>${m ? (m.s === 3 ? '👑 ' : '') + '⭐'.repeat(m.s) + '☆'.repeat(3 - m.s) : '✨ Ny!'}</small></button>`; }).join('')}</div>
+    <p><button class="btn ghost" id="bC">📷 Om bilderna</button></p></div></div>`);
+  $('#bX').onclick = () => map(); $('#bC').onclick = ozCredits;
+  if (hello) chain(() => tell('oz'));
+  on('[data-a]', el => { SFX.pop(); oz(+el.dataset.a); });
+}
+// Who took the photos: the licences ask for this to be shown.
+function ozCredits() {
+  show('ozcred', `<div class="top"><button class="chip" id="bX">← Djuren</button><h1>📷 Om bilderna</h1></div>
+    <div class="scroll"><div class="card" style="margin:1em auto;max-width:52em;text-align:left"><p>Fotona kommer från Wikimedia Commons och är förminskade. De får användas fritt om man berättar vem som tog dem och under vilken licens.</p>
+    <ul class="cred">${D.oz.map(a => `<li><b>${esc(a.en)}</b>: ${esc(a.by)}, ${esc(a.lic)}<br><small>commons.wikimedia.org/wiki/File:${esc(a.file)}</small></li>`).join('')}</ul></div></div>`);
+  $('#bX').onclick = () => ozHub();
+}
+let ozRun = 0;
+function oz(i) {
+  const a = D.oz[i], my = ++ozRun, first = !S.oz[a.en], L = [...a.en.toUpperCase()], idx = L.map((c, j) => c === ' ' ? -1 : j).filter(j => j >= 0), sc = RSC[i % RSC.length];
+  const Q = [{ k: 'look' }, { k: 'fill' }, { k: 'spell' }]; let p = 0, miss = 0, trail = 0;
+  const sv = () => S.set.sv ? say('s', `betyder ${a.sv}.`) : Promise.resolve();
+  const photo = `<div class="photo"><img src="${ozImg(a)}" alt=""></div>`;
+  fetch(`audio/${S.set.voice}/${clipId(a.en)}.mp3?r=${REC}`).catch(() => {});
+
+  function step() {
+    if (my !== ozRun) return;
+    if (p >= Q.length) return done();
+    const q = Q[p], at = p / Q.length * 92;
+    show('oz', `<div class="top"><button class="chip" id="bX">✕</button><div class="trail"><span class="goal">📷</span><span class="rn" id="rn" style="left:${trail}%"><span>${S.set.pet}</span></span></div><span class="chip" id="cn">🪙 ${S.coins}</span></div>
+      <div class="stage" id="stage"></div><div class="foot">${petHtml()}<div id="act"></div></div>`, sc);
+    setTimeout(() => { const n = $('#rn'); if (n && at !== trail) { n.style.left = at + '%'; n.classList.add('hop'); } trail = at; }, 40);
+    $('#bX').onclick = () => { ozRun++; ozHub(); }; $('#pet').onclick = petTrick;
+    const stage = $('#stage'), act = $('#act'), alive = () => screen === 'oz' && my === ozRun && Q[p] === q;
+    const next = () => { if (alive()) { p++; step(); } };
+    const ask = t => `<div class="ask">${q.again ? '🔁 En gång till · ' : ''}${t}</div>`;
+    if (q.k === 'look') {
+      stage.innerHTML = ask('Titta och lyssna') + photo + `<div class="ozw">${L.map(c => c === ' ' ? '<i></i>' : `<b>${c}</b>`).join('')}</div><div class="sub">${esc(a.sv)}</div><div class="card ozf">🤓 ${esc(a.fact)}</div>`;
+      act.innerHTML = `<button class="btn ghost" id="bA">🔊 En gång till</button> <button class="btn big" id="bN">Jag är redo ➜</button>`;
+      const run = all => chain(...(all ? [() => tell('ozLook')] : []), () => sayEn(a.en), sv, ...(all && S.set.sv ? [() => say('s', a.fact)] : []));
+      $('#bA').onclick = () => run(false); $('#bN').onclick = () => { SFX.pop(); next(); };
+      return void run(true);
+    }
+    // The letters that are asked for, in order, and the tiles: those letters and a few that are not in the name.
+    const whole = q.k === 'spell', blanks = whole ? idx : shuffle(idx).slice(0, Math.max(2, Math.ceil(idx.length / 2))).sort((x, y) => x - y);
+    const tiles = shuffle([...blanks.map(j => L[j]), ...shuffle([...'ABCDEFGHIKLMNOPRSTUWY'].filter(c => !L.includes(c))).slice(0, whole ? 3 : 2)]);
+    stage.innerHTML = ask(whole ? 'Stava hela ordet' : 'Vilka bokstäver saknas?') + photo + `<div class="ozw">${L.map((c, j) => c === ' ' ? '<i></i>' : `<b data-j="${j}" class="${blanks.includes(j) ? 'e' : ''}">${blanks.includes(j) ? '' : c}</b>`).join('')}</div><div class="sub">${esc(a.sv)}</div>
+      <div class="ozt">${tiles.map(c => `<button class="tile l" data-c="${c}">${c}</button>`).join('')}</div>`;
+    act.innerHTML = `<button class="btn ghost" id="bA">🔊 Säg ordet</button>`; $('#bA').onclick = () => chain(() => sayEn(a.en));
+    let n = 0; const slips = new Set(), slot = j => stage.querySelector(`.ozw b[data-j="${j}"]`), mark = () => { if (n < blanks.length) slot(blanks[n]).classList.add('on'); };
+    mark(); chain(() => tell(whole ? 'ozSpell' : 'ozFill'), () => sayEn(a.en));
+    on('.ozt .tile', el => { if (el.classList.contains('used') || n >= blanks.length) return; const j = blanks[n], s = slot(j);
+      if (el.dataset.c === L[j]) {
+        el.classList.add('used'); s.textContent = L[j]; s.classList.remove('e', 'on'); s.classList.add('got'); n++; SFX.pop(); app.querySelectorAll('.ozt .hint').forEach(t => t.classList.remove('hint')); mark();
+        if (n < blanks.length) return;
+        const gain = whole ? 3 : 1, pr = pick(D.praise); S.coins += gain; save(); const c = $('#cn'); c.textContent = '🪙 ' + S.coins; c.insertAdjacentHTML('beforeend', `<span class="plus">+${gain}</span>`);
+        SFX[S.set.snd](); $('#pet').classList.add('hop'); $('#rn').classList.add('loop'); $('.ozt').remove();
+        if (whole && slips.size && !q.again) Q.push({ k: 'spell', again: 1 });
+        stage.insertAdjacentHTML('beforeend', `<div class="fb ok"><span class="ic">✔</span><span><span class="h">${esc(pr[0])} <i>· ${esc(pr[1])}</i></span><b>${esc(a.en)}</b><small>= ${esc(a.sv)}</small></span></div>`); stage.lastElementChild.scrollIntoView({ block: 'nearest' });
+        act.innerHTML = `<button class="btn big" id="bN">Fortsätt ➜</button>`; $('#bN').onclick = next;
+        chain(() => sayEn(a.en), sv).then(ok => ok && setTimeout(next, 450));
+      } else {
+        // A wrong letter: the right one shows itself, and the slip is counted once for each letter.
+        el.classList.add('no'); setTimeout(() => el.classList.remove('no'), 450); SFX.bad(); $('#pet').classList.add('shake');
+        if (!slips.has(n)) { slips.add(n); miss++; }
+        const t = [...app.querySelectorAll('.ozt .tile')].find(t => !t.classList.contains('used') && t.dataset.c === L[j]); if (t) t.classList.add('hint');
+      } });
+  }
+
+  function done() {
+    const stars = miss === 0 ? 3 : miss <= 2 ? 2 : 1, old = S.oz[a.en], perfect = stars === 3, ticket = !old || (perfect && old.s < 3);
+    S.oz[a.en] = { s: Math.max(stars, old ? old.s : 0), n: (old ? old.n : 0) + 1 }; if (ticket) S.tix++; save();
+    const nx = [...D.oz.keys()].map(k => (i + 1 + k) % D.oz.length).find(k => !S.oz[D.oz[k].en]), nxt = nx == null ? (i + 1) % D.oz.length : nx;
+    show('ozdone', `<div class="center"><div class="stars">${[1, 2, 3].map(k => `<span class="${k > stars ? 'off' : ''}" style="animation-delay:${k * .25}s">⭐</span>`).join('')}</div>
+      <h1>${S.name ? `${esc(S.name)}, du` : 'Du'} kan stava ${esc(a.en)}!${perfect ? ' 🌟 Alla rätt!' : ''}</h1>${photo}
+      <div class="ozw">${L.map(c => c === ' ' ? '<i></i>' : `<b class="got">${c}</b>`).join('')}</div>
+      <button class="chest ${perfect ? 'gold' : ''}" id="bG">🎁</button><div class="card" id="cF" style="max-width:36em" hidden><b id="cW"></b></div>
+      <p><button class="btn big" id="bN">Nästa djur ➜</button> <button class="btn big ghost" id="bH">Alla djur</button> <button class="btn big ghost" id="bA">🔁 En gång till</button> ${S.tix ? `<button class="btn big ghost" id="bM">🎮 Pausspel (${S.tix})</button> ` : ''}<button class="btn ghost" id="bK">Kartan</button></p></div>`, sc);
+    SFX.fanfare(); rain(['⭐', '📷', '🎉', '🦘'], 20); if (S.set.silly) setTimeout(parade, 800);
+    chain(() => sayNamed('good'), () => tell('ozDone'), () => sayEn(a.en), () => tell('chest'));
+    $('#bG').onclick = () => { const n = perfect ? 20 + rnd(16) : 5 + rnd(11); S.coins += n; save(); $('#bG').classList.add('open'); $('#bG').textContent = '🪙'; $('#bG').disabled = true;
+      $('#cW').textContent = `Du fick ${n} mynt!${ticket ? ' Och ett pausspel! 🎮' : ''}`; $('#cF').hidden = false; SFX.fanfare(); rain(['🪙', '⭐'], 18); chain(() => sayNamed('gift'), () => sayEn(pick(D.praise)[0])); };
+    $('#bN').onclick = () => oz(nxt); $('#bH').onclick = () => ozHub(); $('#bA').onclick = () => oz(i); if ($('#bM')) $('#bM').onclick = mini; $('#bK').onclick = () => map();
   }
   step();
 }

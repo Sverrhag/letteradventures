@@ -16,6 +16,8 @@
 #                                  more: wrong words to choose among as well, with spaces between
 #   c head|tail|swedish|said       a line of a pair chant; said is what the voice says, if not "head tail"
 #   c english|swedish              a line of a seq chant
+#   A english|swedish|fact        an animal of Australia in the spelling game; its photo is <game>/oz/<name>.jpg and
+#                                  who took it is in tools/adventure/photos.json
 # tools/adventure/build.mjs checks that every sentence only uses words that have been taught.
 
 p Well done!|Bra jobbat!
@@ -257,9 +259,55 @@ u fork|Vilken väg vill du ta? Tryck på den väg du väljer.
 u perfect|Alla rätt på hela etappen! Du får ett guldpaket!
 u perfect|Inte ett enda fel! Här kommer ett guldpaket.
 u gold|Wow! Hela vägen utan ett enda fel. Du får en guldkrona och femtio mynt!
+u oz|Här är djuren som bor i Australien. Välj ett djur och lär dig stava dess namn!
+u ozLook|Titta på djuret och lyssna.
+u ozLook|Titta noga på djuret och på bokstäverna.
+u ozFill|Vilka bokstäver saknas? Tryck på dem i rätt ordning.
+u ozFill|Fyll i bokstäverna som saknas.
+u ozSpell|Nu stavar du hela ordet själv!
+u ozSpell|Kan du stava hela ordet?
+u ozDone|Nu kan du stava ett djur till!
+u ozDone|Snyggt stavat!
+
+# ---- Animals of Australia, for the spelling game ----
+A koala|koala|Koalan är ingen björn. Den bär sin unge i en pung på magen.
+A kangaroo|känguru|En känguru kan hoppa nio meter i ett enda hopp.
+A wombat|vombat|Vombaten gräver långa tunnlar och bor under jorden.
+A platypus|näbbdjur|Näbbdjuret letar mat med näbben och håller ögonen stängda under vattnet.
+A echidna|myrpiggsvin|Myrpiggsvinet äter myror med sin långa, klibbiga tunga.
+A emu|emu|Emun är nästan två meter hög, men den kan inte flyga.
+A kookaburra|kokaburra|Kokaburran skrattar högt varje morgon och varje kväll.
+A dingo|dingo|Dingon är en vild hund som nästan aldrig skäller. Den ylar i stället.
+A quokka|quokka|Quokkan kallas världens gladaste djur, för den ser ut att le hela tiden.
+A wallaby|vallaby|En vallaby ser ut som en liten känguru.
+A cassowary|kasuar|Kasuaren har en hjälm på huvudet och blå hals. Den kan sparka jättehårt!
+A crocodile|krokodil|Krokodilen i Australien är världens största kräldjur. Den kan bli sex meter lång.
+A cockatoo|kakadua|Kakaduan reser sin gula tofs när den blir glad eller rädd.
+A lyrebird|lyrfågel|Lyrfågeln kan härma nästan alla ljud den hör.
+A bilby|bilby|Bilbyn har öron som en kanin och bor i öknen.
+A numbat|myrpungdjur|Myrpungdjuret äter tjugotusen termiter varje dag.
+A possum|pungräv|Pungräven sover på dagen och klättrar i träden på natten.
+A goanna|varan|Varanen är en jättestor ödla som klättrar i träd.
+A black swan|svart svan|I Australien är svanarna svarta och har röd näbb.
+A pelican|pelikan|Pelikanen i Australien har den längsta näbben av alla fåglar.
+A penguin|pingvin|I Australien bor världens minsta pingvin. Den är bara trettio centimeter hög.
+A dugong|dugong|Dugongen kallas sjöko, för den betar gräs på havets botten.
+A turtle|sköldpadda|Havssköldpaddan simmar tusentals kilometer för att lägga ägg på stranden där den själv föddes.
+A galah|rosenkakadua|Rosenkakaduan är rosa och grå och älskar att busa.
+A budgie|undulat|Vilda undulater är gröna och gula och flyger i jättestora flockar.
+A quoll|pungmård|Pungmården har vita prickar och jagar på natten.
+A lorikeet|lorikit|Lorikiten har regnbågens alla färger och äter blomsaft.
+A sugar glider|flygpungekorre|Flygpungekorren kan glida femtio meter genom luften mellan träden.
+A Tasmanian devil|tasmansk djävul|Den tasmanska djävulen skriker så högt på natten att det låter som ett spöke.
+A thorny devil|taggdjävul|Taggdjävulen dricker med huden. Vattnet rinner i små rännor fram till munnen.
+
 u fact|Och nu, ett tokigt djurfakta!
 u fact|Visste du det här?
 u fact|Lyssna på det här tokiga!
+u fact|Här kommer ett nytt djurfakta!
+u fact|Det här visste du nog inte!
+u fact|Hör och häpna!
+u fact|Nu ska du få höra något knasigt!
 u whack|Tryck på djuren som tittar upp. Men akta dig för bajset!
 u rain|Fånga djuren som faller. Rör inte kaktusen!
 u roo|Tryck för att hoppa över kaktusarna och ta stjärnorna. Men hoppa inte när fåglarna kommer!
@@ -293,6 +341,163 @@ f En groda dricker inte med munnen. Den suger upp vatten genom huden.
 f En kamel kan dricka hundra liter vatten på tio minuter.
 f Bin dansar för att visa sina kompisar var blommorna finns.
 f En uggla kan vrida huvudet nästan hela varvet runt.
+f En flodhäst svettas rött slem, och det fungerar som solkräm.
+f Blåvalens tunga väger lika mycket som en hel elefant.
+f En gepard kan inte ryta. Den jamar och spinner som en katt.
+f En isbjörn har svart hud under sin vita päls.
+f Varje zebra har sina egna ränder, precis som du har dina egna fingeravtryck.
+f En koala har fingeravtryck som nästan ser ut som en människas.
+f En fjäril smakar på maten med fötterna.
+f En kolibri kan flyga baklänges.
+f En sengångare är så långsam att det växer gröna alger i pälsen.
+f En sengångare klättrar bara ner från trädet en gång i veckan, och det är för att bajsa.
+f Vombaten har en rumpa som är hård som en sköld. Den stänger dörren till sitt hål med rumpan!
+f Näbbdjuret har päls som en bäver och näbb som en anka, och det lägger ägg.
+f En kängurubebis är liten som en jordnöt när den föds.
+f En känguru använder svansen som ett femte ben.
+f Det finns fler kängurur än människor i Australien.
+f Kokaburran är en fågel i Australien som låter som om den gapskrattar.
+f En krokodil kan hålla andan i över en timme.
+f Krokodiler sover ibland med ett öga öppet.
+f Krokodilmamman bär sina ungar försiktigt i munnen.
+f Delfiner sover med halva hjärnan i taget. Den andra halvan håller vakt.
+f En häst kan sova stående.
+f En giraff sover väldigt lite, ofta bara några minuter i taget.
+f En giraff har lika många ben i halsen som du: sju stycken.
+f Giraffens tunga är mörkblå.
+f En giraffbebis ramlar två meter ner på marken när den föds. Sedan reser den sig upp!
+f En elefant använder snabeln som snorkel när den simmar.
+f Elefanter känner igen sig själva i en spegel.
+f Elefantbebisar suger på snabeln, precis som bebisar suger på tummen.
+f En elefantmamma väntar på sin bebis i nästan två år.
+f En panda bajsar ungefär fyrtio gånger om dagen.
+f En panda äter bambu i tolv timmar varje dag.
+f En pandaunge är rosa när den föds och väger som ett litet äpple.
+f En myra kan bära saker som väger tjugo gånger mer än den själv.
+f En loppa kan hoppa över hundra gånger sin egen längd.
+f En spindel har åtta ben, och de flesta spindlar har åtta ögon också.
+f Spindeltråd är starkare än en lika tunn tråd av stål.
+f En kameleont kan titta åt två håll samtidigt.
+f Kameleontens tunga är längre än hela kroppen.
+f En geckoödla kan springa i taket utan att ramla ner.
+f En ödla kan släppa sin svans för att smita. Sedan växer det ut en ny!
+f En orm luktar med tungan.
+f Ormar har inga ögonlock, så de kan aldrig blinka.
+f Det finns sköldpaddor i Australien som kan andas genom rumpan.
+f En sköldpadda kan aldrig krypa ur sitt skal. Skalet sitter fast i ryggen.
+f Vissa sköldpaddor blir över hundra år gamla.
+f Det finns en haj i det kalla havet som kan bli nästan fyrahundra år gammal.
+f En haj har inte ett enda ben i kroppen. Skelettet är mjukt, som din näsa.
+f Valhajen är världens största fisk. Den är lång som en buss!
+f Hos sjöhästarna är det pappan som föder bebisarna.
+f Sjöhästar håller varandra i svansen när de simmar.
+f En bläckfisk kan byta färg på en enda sekund.
+f En stor bläckfisk kan klämma sig genom ett hål som är litet som ett mynt.
+f En manet har ingen hjärna, inget hjärta och inga ben.
+f En krabba går åt sidan i stället för framåt.
+f En hummer kissar från ansiktet.
+f En del vit sand på stranden är faktiskt fiskbajs. Papegojfisken äter koraller och bajsar sand!
+f Havsuttern har en favoritsten som den sparar i en ficka under armen.
+f En bäver har orange tänder, och de slutar aldrig växa.
+f En kanin kan inte kräkas.
+f Kaniner äter upp en del av sitt eget bajs. Usch!
+f En igelkott har ungefär femtusen taggar.
+f Ekorren glömmer var den gömde många av sina nötter. Av dem växer det upp nya träd!
+f En fladdermus sover upp och ner.
+f Fladdermusen är det enda djuret med päls som kan flyga på riktigt.
+f En katt kan inte känna smaken av godis. Den känner inte söt smak alls.
+f En katt sover bort mer än halva sitt liv.
+f Varje katt har sitt eget mönster på nosen, som ingen annan katt har.
+f Hundar svettas genom tassarna.
+f En hunds nos är många tusen gånger bättre än din.
+f En tiger är randig på huden också, inte bara i pälsen.
+f Tigrar älskar att bada.
+f Ett lejon ryter så högt att det hörs åtta kilometer bort.
+f Lejon kan sova tjugo timmar om dagen.
+f Geparden är snabbast av alla djur på land. Den springer lika fort som en bil på motorvägen.
+f Pilgrimsfalken är världens snabbaste djur. Den dyker fortare än ett snabbtåg!
+f En struts springer fortare än en bil kör inne i stan.
+f Ett strutsägg är lika stort som tjugofyra hönsägg.
+f Kolibrins ägg är litet som en ärta.
+f En hackspett kan hacka tjugo gånger på en sekund.
+f En uggla kan inte röra på ögonen. Därför vrider den på hela huvudet.
+f Flamingor äter med huvudet upp och ner.
+f En flamingo står på ett ben när den sover.
+f Pingvinpappan håller ägget varmt på sina fötter i två månader.
+f Pingviner kan skjuta iväg sitt bajs över en meter.
+f En albatross kan flyga över havet i flera år utan att landa på land.
+f Tornseglaren kan flyga i tio månader utan att landa. Den sover i luften!
+f Kråkor känner igen människors ansikten och kommer ihåg vem som var snäll.
+f Hönan är släkt med dinosaurierna.
+f Höns drömmer när de sover.
+f En get har avlånga, nästan fyrkantiga pupiller i ögonen.
+f Grisar är jättesmarta. De kan lära sig sitt namn och till och med spela enkla tv-spel.
+f Grisar rullar sig i lera för att inte bränna sig i solen.
+f En älg kan dyka flera meter under vattnet för att äta.
+f Renens ögon byter färg. De är gula på sommaren och blå på vintern.
+f En isbjörn känner lukten av en säl på flera kilometers håll.
+f En isbjörnsunge är liten som ett marsvin när den föds.
+f Narvalens långa horn är egentligen en jättelång tand.
+f Blåvalen är det största djuret som någonsin har funnits. Den är större än alla dinosaurier!
+f En blåvalsbebis dricker tvåhundra liter mjölk om dagen.
+f Knölvalar sjunger långa sånger för varandra under vattnet.
+f Späckhuggaren är egentligen en jättestor delfin.
+f En kamel har tre ögonlock på varje öga, som skydd mot sanden.
+f Kamelens pucklar är fulla av fett, inte vatten.
+f Noshörningens horn är gjort av samma sak som dina naglar.
+f En flodhäst springer fortare än en människa.
+f En flodhäst simmar inte. Den går och studsar på botten.
+f Gorillor nynnar och rapar när maten är god.
+f Orangutanger gör paraplyer av stora löv när det regnar.
+f En lama spottar när den blir arg.
+f Surikater turas om att stå vakt medan de andra äter.
+f Koalan dricker nästan aldrig vatten. Den får sitt vatten från bladen den äter.
+f En koalabebis äter lite av mammans bajs, så att magen ska tåla blad.
+f En koala luktar som halstabletter, för den äter bara eukalyptusblad.
+f En vombat ser lat ut, men den kan springa lika fort som du cyklar.
+f Emun är en stor fågel i Australien. Pappan ligger på äggen i två månader utan att äta.
+f Myrpiggsvinet i Australien har taggar som en igelkott men lägger ägg som en höna.
+f Lyrfågeln i Australien kan härma motorsågar, kameror och billarm.
+f En nyckelpiga kan äta femtio bladlöss på en dag.
+f Ett bi har fem ögon.
+f Honung kan hålla i tusentals år utan att bli dålig.
+f En trollslända kan flyga baklänges och åt sidan, som en helikopter.
+f Det är bara myggmammor som sticks. Myggpappor dricker blomsaft.
+f Myggor älskar lukten av stinkiga fötter.
+f En larv har fler muskler än en människa.
+f En snigel har tusentals pyttesmå tänder på tungan.
+f En snigel har ögonen längst ut på två långa skaft.
+f En tusenfoting har inte tusen fötter. De flesta har bara några hundra.
+f En sjöstjärna som tappar en arm låter en ny växa ut.
+f En elektrisk ål kan göra så mycket ström att en lampa tänds.
+f Det finns en fisk som kan gå på land med fenorna. Den heter slamkrypare.
+f Flygfiskar kan glida genom luften längre än en hel fotbollsplan.
+f En groda fångar flugor med tungan fortare än du hinner blinka.
+f Det finns grodor som fryser till is på vintern och tinar upp igen på våren.
+f En räv kan höra en mus som kryper under snön.
+f Björnen sover hela vintern utan att kissa eller bajsa en enda gång.
+f En häst kan inte andas genom munnen, bara genom näsan.
+f Ett föl kan stå och gå redan en timme efter att det har fötts.
+f Måsar kan dricka saltvatten ur havet.
+f Pelikanen får plats med mer i näbben än i magen.
+f Vissa papegojor blir åttio år gamla.
+f Kiwifågeln lägger ett ägg som är så stort att det fyller nästan hela magen.
+f Sälar sover ibland stående i vattnet, som en flaska som guppar.
+f Det finns en liten räka som knäpper med klon så högt att det låter som ett skott.
+f Eldflugor lyser i mörkret med rumpan.
+f Det finns en skalbagge som sprutar kokhet vätska ur rumpan när den blir rädd.
+f En skunk kan spruta sin stinkiga vätska tre meter.
+f Termiter är pyttesmå, men de pruttar jättemycket.
+f Sillar pratar med varandra genom att prutta.
+f Kapybaran är som ett jättestort marsvin. Den är så snäll att andra djur gärna sitter på den.
+f Myrsloken har inga tänder, men en tunga som är lång som din arm.
+f Det finns ett bältdjur som kan rulla ihop sig till en hård boll.
+f En opossum låtsas vara död när den blir rädd.
+f En mus kan klämma sig genom ett hål som är litet som en penna.
+f Råttor skrattar när man kittlar dem, men så ljust att vi inte kan höra det.
+f En hamster kan stoppa så mycket mat i kinderna att huvudet ser dubbelt så stort ut.
+f Marsvin hoppar rakt upp i luften när de är glada. Det kallas att poppa popcorn!
+f En syrsa har öronen på benen.
 e Titta! De första orden ligger och skräpar precis här. Ordtjuven måste ha haft hål i säcken.
 e Din kompis hittar ett spår av bananskal. Ordtjuven älskar bananer, och han slänger skalen överallt.
 e En duva kommer flygande med ett brev från Polly: Skynda dig! Utan mina ord kan jag bara säga kraxi-fraxi!
