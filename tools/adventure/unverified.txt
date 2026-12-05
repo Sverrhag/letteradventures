@@ -534,3 +534,4 @@ s 66e8528e1k "Kometen ger dig fyrdubbla poäng i alla pausspel. Svisch!" heard a
 s 29598ef61z "Roboten hjälper dig. Den ger dig en gratis poäng varje sekund. Bip bop!" heard as "Roboten hjälper dig. Den ger dig en gratis poäng varje sekund. Bipp-bopp!"
 s ca8cca5a1r "Galaxen ger dig femtio poäng direkt när du börjar ett pausspel." heard as "Galaxen ger dig 50 poäng direkt när du börjar ett pausspel."
 s 29d916622i "Med stjärnfallet kommer ufot dubbelt så ofta. Var femte sekund fångar det allt på skärmen!" heard as "Med stjärnfallet kommer du få ett dubbelt så ofta. Var femte sekund fångar du allt på skärmen."
+s 98a83c481k "Titta, en pryl är på rea i dag! Den kostar bara hälften." heard as "Titta! En prylar på rea idag. Den kostar bara hälften."

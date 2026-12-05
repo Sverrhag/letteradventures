@@ -123,8 +123,11 @@ x gem|Med diamanten får du dubbelt så många mynt från alla pausspel!
 x dino|Dinosaurien ger dig tredubbla poäng i alla pausspel. Rawr!
 x start|Regnbågen ger dig tjugofem poäng direkt när du börjar ett pausspel.
 x ufo|Ufot hjälper dig. Var tionde sekund fångar det allt på skärmen!
-u shop2|Välkommen till rymdaffären! Här finns prylar från hela galaxen.
-u shop2|Rymdaffären är öppen! Vad ska du spara till den här gången?
+u shop2|Välkommen till rymdaffären! Raketen har bara några få platser, så välj klokt vilka prylar du tar med dig.
+u shop2|Rymdaffären är öppen! Bara prylarna som ligger i raketen fungerar. Vad ska du spara till, och vad ska du packa?
+u deal|Titta, en pryl är på rea i dag! Den kostar bara hälften.
+u full|Raketen är full! Tryck på en plats för att ta ur en pryl, eller köp en plats till.
+u slot|En plats till i raketen! Nu kan du ta med en pryl till.
 u lvWait|Vänta lite. Vad är det som händer? Hela affären skakar!
 u lvAll|Du har köpt allt i hela affären! Det har ingen någonsin gjort förut. Titta, längst in öppnas en hemlig dörr! Tryck på den.
 u lvGo|Håll i dig! Nu räknar vi ner på engelska.
