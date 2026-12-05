@@ -12,6 +12,7 @@
 #   e swedish                     a chapter of the tale, told before each level, in order
 #   n key|swedish                 the start of something said to the player by name: the name is joined on after it
 #   x key|swedish                 what a thing from the shop does in the break games, said when it is bought
+#   E english                     something else said in English
 #   C key|picture|title|kind|more   a chant of the bonus game; kind is pair (he + is) or seq (things in an order);
 #                                  more: wrong words to choose among as well, with spaces between
 #   c head|tail|swedish|said       a line of a pair chant; said is what the voice says, if not "head tail"
@@ -122,6 +123,34 @@ x gem|Med diamanten får du dubbelt så många mynt från alla pausspel!
 x dino|Dinosaurien ger dig tredubbla poäng i alla pausspel. Rawr!
 x start|Regnbågen ger dig tjugofem poäng direkt när du börjar ett pausspel.
 x ufo|Ufot hjälper dig. Var tionde sekund fångar det allt på skärmen!
+u shop2|Välkommen till rymdaffären! Här finns prylar från hela galaxen.
+u shop2|Rymdaffären är öppen! Vad ska du spara till den här gången?
+u lvWait|Vänta lite. Vad är det som händer? Hela affären skakar!
+u lvAll|Du har köpt allt i hela affären! Det har ingen någonsin gjort förut. Titta, längst in öppnas en hemlig dörr! Tryck på den.
+u lvGo|Håll i dig! Nu räknar vi ner på engelska.
+u lvUp|Välkommen till rymden! Du har kommit till nivå två, och nu är du rymdäventyrare. Här finns en helt ny rymdaffär, fyra nya pausspel och två nya kompisar. Och du får fem pausspel i present!
+u lvMax|Du har köpt allt i hela rymden! Nu är du rymdmästare. Du får en drake som kompis och tio pausspel i present!
+u ship|Dra rymdskeppet fram och tillbaka. Det skjuter av sig själv! Träffa asteroiderna, men låt dem inte krocka med dig.
+u worm|Tryck dit du vill att stjärnmasken ska krypa. Ät stjärnor och bli längre! Men krocka inte med dig själv eller med stenarna.
+u fly|Håll fingret på skärmen, så flyger ufot uppåt. Släpp, så sjunker det. Ta stjärnorna och akta dig för stenarna!
+u odd|En av dem är inte som de andra. Hitta den och tryck på den, så fort du kan!
+x bag|I ryggsäcken hamnar fem extra mynt efter varje pausspel.
+x time3|Planeten ger dig femton sekunder längre i alla pausspel.
+x laser|Med blixten skjuter rymdskeppet dubbla laserstrålar!
+x hint|Ficklampan hjälper dig i Hitta den udda. Efter en stund vickar den du letar efter.
+x calm|Med rymdsnigeln går Stjärnmasken och Ufoflyget lite lugnare.
+x life3|Rymdhandskarna ger dig ett extra liv i alla pausspel som har liv.
+x regen|Plåstret lagar dig. Var femtonde sekund får du tillbaka ett liv!
+x star2|Med superstjärnan ger alla stjärnor dubbla poäng.
+x chest|Lyckoklövern ger dig dubbelt så många mynt i paketen efter varje etapp!
+x brain|Med superhjärnan får du dubbla mynt för varje rätt svar.
+x tix|Biljettmaskinen ger dig ett extra pausspel för varje etapp du klarar!
+x x4|Kometen ger dig fyrdubbla poäng i alla pausspel. Svisch!
+x gem2|Med guldpokalen får du tre gånger så många mynt från alla pausspel!
+x robot|Roboten hjälper dig. Den ger dig en gratis poäng varje sekund. Bip bop!
+x start2|Galaxen ger dig femtio poäng direkt när du börjar ett pausspel.
+x ufo2|Med stjärnfallet kommer ufot dubbelt så ofta. Var femte sekund fångar det allt på skärmen!
+E Blast off!
 u world0|Det var en gång en papegoja som hette Polly. Hon bodde i Gold Coast i Australien och kunde alla engelska ord i hela världen. Men en natt kom den tokiga Ordtjuven och snodde vartenda ord! Han flög iväg i sin pruttande luftballong och tappade orden längs hela vägen till Lund. Nu behöver Polly din hjälp. Samla orden, res till Australien och ge dem tillbaka!
 u world1|Du har rest genom hela Europa! Nu fortsätter resan mot Indien. Vill du resa genom öknen eller över bergen?
 u world2|Du är framme i Indien, och Australien kommer närmare! Nu ska du genom Asien. Väljer du djungeln eller Kina?

@@ -40,6 +40,13 @@ const SHOP = [['🪖', 60, 'Hjälmen', 'life', 'Ett extra liv i spel med liv'], 
   ['🦋', 200, 'Fjärilsvingarna', 'jump2', 'Dubbelhopp i Känguruhopp'], ['🎩', 250, 'Trollkarlshatten', 'head', 'Börja varje spel med tio poäng'], ['🚀', 300, 'Raketen', 'double', 'Dubbla poäng i alla spel'], ['💩', 400, 'Bajshatten', 'poop', 'Bajs och kaktusar ger pluspoäng!'], ['🛸', 500, 'Ufot', 'ufo', 'Fångar allt på skärmen var tionde sekund'],
   ['🧲', 350, 'Magneten', 'magnet', 'Korgen fångar från längre håll i Fruktfångaren'], ['🔮', 400, 'Kristallkulan', 'peek', 'Tjuvkika på alla kort i Djurmemory'], ['🦉', 450, 'Ugglan', 'owl', 'Djuren blinkar långsammare i Härma djuren'], ['⏰', 600, 'Väckarklockan', 'time2', 'Tio sekunder till i alla spel'],
   ['🔥', 700, 'Eldhatten', 'combo', 'Bonuspoäng vid var tredje träff i rad'], ['💖', 900, 'Hjärtat', 'life2', 'Ett extra liv i spel med liv'], ['💎', 1200, 'Diamanten', 'gem', 'Dubbelt så många mynt från alla spel'], ['🦖', 1500, 'Dinosaurien', 'dino', 'Tredubbla poäng i alla spel'], ['🌈', 2000, 'Regnbågen', 'start', 'Börja varje spel med 25 poäng']];
+// The second shop: it opens, with new break games and friends, when everything in the first has been bought (S.lv = 2).
+// When all of it has been bought too, S.lv = 3.
+const SHOP2 = [['🎒', 250, 'Ryggsäcken', 'bag', 'Fem mynt extra efter varje spel'], ['🪐', 300, 'Planeten', 'time3', 'Femton sekunder längre i alla spel'], ['⚡', 400, 'Blixten', 'laser', 'Dubbla laserstrålar i Rymdskeppet'], ['🔦', 450, 'Ficklampan', 'hint', 'Den udda vickar efter en stund i Hitta den udda'],
+  ['🐌', 500, 'Rymdsnigeln', 'calm', 'Stjärnmasken och Ufoflyget går lugnare'], ['🧤', 550, 'Rymdhandskarna', 'life3', 'Ett extra liv i spel med liv'], ['🩹', 700, 'Plåstret', 'regen', 'Ett liv tillbaka var femtonde sekund'], ['🌟', 800, 'Superstjärnan', 'star2', 'Stjärnor ger dubbla poäng'],
+  ['🍀', 900, 'Lyckoklövern', 'chest', 'Dubbelt så många mynt i paketen'], ['🧠', 1000, 'Superhjärnan', 'brain', 'Dubbla mynt för varje rätt svar'], ['🎟️', 1200, 'Biljettmaskinen', 'tix', 'Ett extra pausspel för varje klar etapp'], ['☄️', 1400, 'Kometen', 'x4', 'Fyrdubbla poäng i alla spel'],
+  ['🏆', 1600, 'Guldpokalen', 'gem2', 'Tre gånger så många mynt från alla spel'], ['🤖', 1800, 'Roboten', 'robot', 'En gratis poäng varje sekund'], ['🌌', 2500, 'Galaxen', 'start2', 'Börja varje spel med 50 poäng'], ['🌠', 3000, 'Stjärnfallet', 'ufo2', 'Ufot kommer dubbelt så ofta']];
+const ALLSHOP = [...SHOP, ...SHOP2], LVPETS = [['👽', '👾'], ['🐉']];
 const BOSS = [['🦹', 'Morotstjuven'], ['🧌', 'Skogstrollet'], ['👹', 'Savannbusen'], ['🦑', 'Kapten Bläck'], ['🧙‍♂️', 'Ordtjuven']];
 const CARRY = ['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🐸', '🐵', '🐷', '🐮', '🦁', '🐧', '🦉'];
 const ASK = { hear: 'Vilket ord hör du?', pairs: 'Para ihop orden', intro: ['Nytt ord', 'Ny mening'], pickSv: 'Vad betyder ordet?', pickEn: 'Vilket ord är det på engelska?', spell: 'Skriv ordet på engelska', mean: 'Vad betyder meningen?', build: 'Bygg meningen på engelska', dict: 'Lyssna och bygg meningen' };
@@ -48,7 +55,7 @@ const CONF = [['is', 'are', 'am', 'be'], ['a', 'an', 'the'], ['he', 'she', 'it',
 
 // ---- What is kept ----
 const KEY = 'zoo1';
-const DEF = { name: null, done: {}, tix: 0, coins: 0, own: [], told: {}, route: {}, gold: {}, stat: {}, run: null, hi: {}, rhyme: {}, oz: {}, set: { voice: 'a', pal: 0, pet: '🦘', hat: '', wear: [], snd: 'pling', silly: true, sv: true } };
+const DEF = { name: null, done: {}, tix: 0, coins: 0, own: [], told: {}, route: {}, gold: {}, stat: {}, run: null, hi: {}, rhyme: {}, oz: {}, lv: 1, set: { voice: 'a', pal: 0, pet: '🦘', hat: '', wear: [], snd: 'pling', silly: true, sv: true } };
 let S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && typeof s === 'object' ? Object.assign({}, DEF, s, { set: Object.assign({}, DEF.set, s.set) }) : structuredClone(DEF); } catch { return structuredClone(DEF); } })();
 if (S.run && (!S.run.st || !S.run.v)) S.run = null;
 S.own = [...S.own]; S.told = Object.assign({}, S.told); S.route = Object.assign({}, S.route); S.gold = Object.assign({}, S.gold);
@@ -56,6 +63,9 @@ S.own = [...S.own]; S.told = Object.assign({}, S.told); S.route = Object.assign(
 S.set.wear = Array.isArray(S.set.wear) && S.set.wear !== DEF.set.wear ? S.set.wear.slice(0, 3) : S.set.hat ? [S.set.hat] : [];
 const wear = h => { const w = S.set.wear, i = w.indexOf(h); if (i >= 0) w.splice(i, 1); else { w.push(h); if (w.length > 3) w.shift(); } save(); }; S.rhyme = Object.assign({}, S.rhyme); S.oz = Object.assign({}, S.oz);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const lvl = () => S.lv || 1, shopDone = L => L.every(x => S.own.includes(x[0])), wait = ms => new Promise(r => setTimeout(r, ms));
+// A thing that has been bought, by what it does.
+const perk = k => { const it = ALLSHOP.find(x => x[3] === k); return !!it && S.own.includes(it[0]); };
 const stars = () => Object.values(S.done).reduce((a, b) => a + b, 0);
 const open = li => li === 0 || S.done[li - 1] > 0;
 const nextLevel = () => { let i = 0; while (S.done[i] && i < D.levels.length - 1) i++; return i; };
@@ -142,10 +152,11 @@ const SCENES = {
   mountain: { sky: ['#b7dcff', '#e8f3ff'], ground: '#9fbf8f', props: [['🌤️', '🌈', 12, 80, 12, ''], ['☁️', '🌨️', 55, 84, 12, 'drift'], ['🏔️', '⛷️', 0, 10, 22, ''], ['🌲', '🦅', 20, 10, 11, 'sway'], ['🐐', '🧀', 30, 10, 7, ''], ['⛰️', '🌋', 66, 10, 17, ''], ['🏕️', '🔥', 82, 10, 10, ''], ['🌲', '🐻', 93, 10, 12, 'sway']] },
   jungle: { sky: ['#bfeacc', '#e6f7c8'], ground: '#3f9a5a', props: [['🌤️', '🌈', 86, 80, 12, ''], ['☁️', '🌧️', 25, 84, 11, 'drift'], ['🌴', '🐒', 2, 10, 17, 'sway'], ['🌿', '🐍', 16, 10, 9, 'sway'], ['🦜', '🪶', 26, 30, 7, 'bob'], ['🪷', '🐸', 66, 10, 7, ''], ['🌴', '🦧', 80, 10, 16, 'sway'], ['🎋', '🐅', 92, 10, 13, 'sway']] },
   map: { sky: ['#8fd3f4', '#8fd3f4'], ground: '#8fd3f4', props: [] },
+  space: { sky: ['#0b1030', '#3a2378'], ground: '#8d8aa8', props: [['🌍', '🌎', 6, 68, 16, 'turn'], ['🪐', '💫', 80, 70, 14, 'bob'], ['⭐', '🌟', 30, 84, 5, 'bob'], ['✨', '🌠', 55, 78, 6, 'bob'], ['⭐', '🌟', 68, 58, 4, 'bob'], ['🛰️', '📡', 42, 62, 8, 'drift2'], ['👽', '🖖', 3, 10, 10, 'sway'], ['🛸', '🐄', 20, 10, 10, 'bob'], ['🌋', '💥', 66, 10, 12, ''], ['🤖', '💃', 90, 10, 10, 'sway']] },
 };
 let sceneW = '';
 function scene(w) {
-  const el = $('#scene'); w = w || sceneW || 'farm'; if (!el || sceneW === w) return; sceneW = w; const sc = SCENES[w];
+  const el = $('#scene'); w = w || sceneW || 'farm'; document.body.dataset.sc = w; if (!el || sceneW === w) return; sceneW = w; const sc = SCENES[w];
   el.style.background = `linear-gradient(${sc.sky[0]}, ${sc.sky[1]} 87%, ${sc.ground} 87%)`;
   el.innerHTML = sc.props.map(([em, alt, x, y, size, mv], i) => `<button class="prop ${mv}" data-i="${i}" style="left:${x}%;bottom:${y}vh;font-size:${size}vmin">${em}</button>`).join('');
   el.querySelectorAll('.prop').forEach(b => b.onclick = () => { if (!S.set.silly || b.dataset.on) return; const [em, alt] = sc.props[+b.dataset.i];
@@ -170,7 +181,7 @@ const petHtml = () => `<button id="pet" aria-label="Kompis">${S.set.pet}${S.set.
 let screen = '', stopGame = null, touched = false, mapTold = false;
 function show(name, html, sc) {
   if (stopGame) { stopGame(); stopGame = null; }
-  chainId++; au.pause(); screen = name; app.innerHTML = html;
+  chainId++; au.pause(); screen = name; app.classList.remove('quake'); app.innerHTML = html;
   document.body.dataset.pal = S.set.pal; scene(sc);
 }
 const on = (sel, fn) => app.querySelectorAll(sel).forEach(el => el.onclick = ev => fn(el, ev));
@@ -192,7 +203,7 @@ let mv = 0;
 function map(view) {
   const nx = nextLevel(), allDone = !!S.done[D.levels.length - 1];
   mv = view ?? Math.floor(nx / 10);
-  show('map', `<div class="top"><h1>${S.set.pet} ${esc(S.name || 'Djuräventyret')}</h1><span class="chip">⭐ ${stars()}</span><button class="chip" id="bShop">🛍️ Affär · 🪙 ${S.coins}</button><span class="chip">🦜 ${Object.keys(S.done).reduce((n, li) => n + D.levels[li].words.length, 0)} ord</span><button class="chip" id="bMini">🎮 Pausspel ${S.tix}</button><button class="chip" id="bAlbum">📒 Klistermärken</button><button class="chip" id="bSet">⚙️</button></div>
+  show('map', `<div class="top"><h1>${S.set.pet} ${esc(S.name || 'Djuräventyret')}</h1>${lvl() > 1 ? `<span class="chip lv">${lvl() > 2 ? '👑' : '🚀'} Nivå ${lvl()}</span>` : ''}<span class="chip">⭐ ${stars()}</span><button class="chip" id="bShop">${lvl() > 1 ? '🛒 Rymdaffär' : '🛍️ Affär'} · 🪙 ${S.coins}</button><span class="chip">🦜 ${Object.keys(S.done).reduce((n, li) => n + D.levels[li].words.length, 0)} ord</span><button class="chip" id="bMini">🎮 Pausspel ${S.tix}</button><button class="chip" id="bAlbum">📒 Klistermärken</button><button class="chip" id="bSet">⚙️</button></div>
     <div class="worlds">${D.worlds.map((x, i) => `<button data-w="${i}" class="${i === mv ? 'on' : ''}"><b>${open(i * 10) ? x.em : '🔒'}</b>${esc(x.name)}</button>`).join('')}<button data-w="all" class="${mv === 'all' ? 'on' : ''}"><b>🌍</b>Hela resan</button></div>
     <div class="mapbox" id="mapbox"></div>`, 'map');
   on('[data-w]', el => { SFX.pop(); map(el.dataset.w === 'all' ? 'all' : +el.dataset.w); });
@@ -295,7 +306,7 @@ function play() {
   // The voice says what to do before every question, in one of several wordings.
   const kind = st.k === 'intro' ? (st.t === 'w' ? 'introW' : 'introS') : st.k;
   const lead = () => (boss && R.p === 0 && !R.bt ? (R.bt = 1, sayNamed('watch').then(() => tell('boss'))) : Promise.resolve()).then(() => !S.set.sv ? 0 : Math.random() < .35 ? nameThen('s', pick(D.inst[kind])) : say('s', pick(D.inst[kind])));
-  const coin = n => { S.coins += n; const c = $('#cn'); c.textContent = '🪙 ' + S.coins; c.insertAdjacentHTML('beforeend', `<span class="plus">+${n}</span>`); };
+  const coin = n => { n *= perk('brain') ? 2 : 1; S.coins += n; const c = $('#cn'); c.textContent = '🪙 ' + S.coins; c.insertAdjacentHTML('beforeend', `<span class="plus">+${n}</span>`); };
   const svWord = () => S.set.sv ? say('s', `Ordet är ${svSaid(sv)}.`) : Promise.resolve();
   // After an answer: the right answer is shown and said; a wrong one brings the question back twice in this stage.
   function answered(ok, said) {
@@ -400,7 +411,7 @@ function nextFact() {
 // A stage is done: a break game ticket, and a funny fact about an animal.
 function stageDone() {
   const R = S.run, L = D.levels[R.li], n = R.s + 1, of = R.st.length, fact = nextFact(), a = fromOf(R.li), b = stopOf(R.li), closer = b.st[Math.min(n, 3) - 1], perfect = !R.sm;
-  R.s++; R.p = 0; R.sm = 0; if (R.first) S.tix++; save();
+  R.s++; R.p = 0; R.sm = 0; if (R.first) S.tix += perk('tix') ? 2 : 1; save();
   show('stage', `<div class="center"><div class="pic dance"><span>${S.set.pet}</span><span>🎉</span><span>${STICKERS[R.li][0]}</span></div><h1>${S.name ? `Bra jobbat, ${esc(S.name)}! ` : ''}Etapp ${n} av ${of} klar!${perfect ? ' 🌟 Alla rätt!' : ''}</h1>
     <div class="leg"><span>${a.e}</span><i style="--f:${n / of}"><b>${S.set.pet}</b></i><span>${b.e}</span></div><div class="dots" hidden></div>
     <div class="card" style="max-width:38em">${esc(closer)}</div>
@@ -408,7 +419,7 @@ function stageDone() {
     <p><button class="btn big" id="bN">Nästa etapp ➜</button> ${S.tix ? `<button class="btn big ghost" id="bM">🎮 Pausspel (${S.tix})</button> ` : ''}<button class="btn ghost" id="bK">Kartan</button></p></div>`, b.sc);
   SFX.fanfare(); rain(['⭐', '🎉', STICKERS[R.li][0]], 16); if (S.set.silly) setTimeout(critter, 700);
   chain(() => sayNamed('good'), () => S.set.sv ? say('s', closer) : 0, ...(perfect ? [() => tell('perfect')] : []), () => tell('chest'));
-  $('#bG').onclick = () => { const n = perfect ? 20 + rnd(16) : 5 + rnd(11), bonus = perfect || Math.random() < .15; S.coins += n; if (bonus) S.tix++; save(); $('#bG').classList.add('open'); $('#bG').textContent = '🪙'; $('#bG').disabled = true;
+  $('#bG').onclick = () => { const n = (perfect ? 20 + rnd(16) : 5 + rnd(11)) * (perk('chest') ? 2 : 1), bonus = perfect || Math.random() < .15; S.coins += n; if (bonus) S.tix++; save(); $('#bG').classList.add('open'); $('#bG').textContent = '🪙'; $('#bG').disabled = true;
     $('#cW').textContent = `Du fick ${n} mynt!${bonus ? ' Och ett extra pausspel! 🎮' : ''}`; $('#cF').hidden = false; SFX.fanfare(); rain(['🪙', '⭐'], 18); chain(() => sayNamed('gift'), () => tell('fact'), () => S.set.sv ? say('s', fact) : 0); };
   $('#bN').onclick = play; if ($('#bM')) $('#bM').onclick = mini; $('#bK').onclick = () => map();
 }
@@ -442,25 +453,74 @@ function album() {
   on('.sticker', el => { if (el.classList.contains('no')) return SFX.bad(); el.classList.remove('wig'); void el.offsetWidth; el.classList.add('wig'); pick([SFX.boing, SFX.kvack, SFX.pling, SFX.prutt])(); });
 }
 
-// The shop: every thing bought with coins is a hat to wear and gives an advantage in the break games, for good.
-function shop(hello) {
-  show('shop', `<div class="top"><button class="chip" id="bX">← Kartan</button><h1>🛍️ Affären</h1><span class="chip">🪙 ${S.coins} mynt</span></div>
-    <div class="scroll"><div class="center" style="overflow:visible"><div class="try">${petHtml()}</div><p>Allt du köper hjälper dig i pausspelen, för alltid. Du kan ha på dig tre saker samtidigt: tryck på dem!</p>
-    <div class="grid">${SHOP.map(([h, c, name, , what]) => { const mine = S.own.includes(h), on = S.set.wear.includes(h); return `<button class="card ware ${mine ? 'mine' : S.coins >= c ? '' : 'dear'} ${on ? 'on' : ''}" data-h="${h}" data-c="${c}"><b>${h}</b><span class="nm">${name}</span><span class="wt">${what}</span><small>${on ? '✔ Köpt · har på sig' : mine ? '✔ Köpt · sätt på' : `🪙 ${c}`}</small></button>`; }).join('')}</div>
-    <p>Du får mynt för rätt svar, i paketen efter varje etapp och när du spelar pausspel.</p></div></div>`);
+// The shop: every thing bought with coins is a hat to wear and gives an advantage, for good.
+// From level 2 there are two: the space shop, and the old one where everything has been bought.
+function shop(hello, tab) {
+  if (lvl() < 2 && shopDone(SHOP)) return levelUp();
+  const two = lvl() >= 2; tab = two ? tab ?? 1 : 0; const L = tab ? SHOP2 : SHOP, got = L.filter(x => S.own.includes(x[0])).length;
+  show('shop', `<div class="top"><button class="chip" id="bX">← Kartan</button><h1>${tab ? '🛒 Rymdaffären' : '🛍️ Affären'}</h1><span class="chip">🪙 ${S.coins} mynt</span></div>
+    <div class="scroll"><div class="center" style="overflow:visible"><div class="try">${petHtml()}</div>${two ? `<div class="pick tabs"><button data-t="1" class="${tab ? 'on' : ''}">🛒 Rymdaffären</button><button data-t="0" class="${tab ? '' : 'on'}">🛍️ Gamla affären ✔</button></div>` : ''}
+    <p>${tab ? `Prylar från hela galaxen: ${got} av ${L.length} köpta. Allt du köper hjälper dig, för alltid.` : 'Allt du köper hjälper dig i pausspelen, för alltid.'} Du kan ha på dig tre saker samtidigt: tryck på dem!</p>
+    <div class="grid">${L.map(([h, c, name, , what]) => { const mine = S.own.includes(h), on = S.set.wear.includes(h); return `<button class="card ware ${mine ? 'mine' : S.coins >= c ? '' : 'dear'} ${on ? 'on' : ''}" data-h="${h}" data-c="${c}"><b>${h}</b><span class="nm">${name}</span><span class="wt">${what}</span><small>${on ? '✔ Köpt · har på sig' : mine ? '✔ Köpt · sätt på' : `🪙 ${c}`}</small></button>`; }).join('')}</div>
+    <p>Du får mynt för rätt svar, i paketen efter varje etapp och när du spelar pausspel.</p></div></div>`, two ? (tab ? 'space' : 'map') : undefined);
   $('#bX').onclick = () => map(); $('#pet').onclick = petTrick;
-  if (hello) chain(() => tell('shop'));
-  on('[data-h]', el => { const h = el.dataset.h, c = +el.dataset.c, item = SHOP.find(x => x[0] === h);
-    if (S.own.includes(h)) { wear(h); SFX.pop(); return shop(); }
+  if (hello) chain(() => tell(tab ? 'shop2' : 'shop'));
+  on('[data-t]', el => { SFX.pop(); shop(false, +el.dataset.t); });
+  on('[data-h]', el => { const h = el.dataset.h, c = +el.dataset.c, item = ALLSHOP.find(x => x[0] === h);
+    if (S.own.includes(h)) { wear(h); SFX.pop(); return shop(false, tab); }
     if (S.coins < c) { SFX.bad(); el.classList.add('no'); setTimeout(() => el.classList.remove('no'), 500); bubble(`Du behöver ${c - S.coins} mynt till!`, 2600); chain(() => tell('poor')); return; }
-    S.coins -= c; S.own.push(h); if (!S.set.wear.includes(h)) wear(h); save(); shop(); SFX.fanfare(); rain([h, '🪙'], 16); $('#pet').classList.add('spin'); chain(() => tell('bought'), () => S.set.sv ? say('s', D.perk[item[3]]) : 0); });
+    S.coins -= c; S.own.push(h); if (!S.set.wear.includes(h)) wear(h); save();
+    if (lvl() < 2 && shopDone(SHOP)) return levelUp(item);
+    if (lvl() === 2 && shopDone(SHOP2)) return levelMax(item);
+    shop(false, tab); SFX.fanfare(); rain([h, '🪙'], 16); $('#pet').classList.add('spin'); chain(() => tell('bought'), () => S.set.sv ? say('s', D.perk[item[3]]) : 0); });
+}
+
+// The last thing of the first shop has been bought. Nothing has said that this would happen: the shop shakes, the
+// things whirl away, a hidden door opens, and a rocket counts down in English and flies to level 2. The level and its
+// gifts are given on arrival; a player who leaves before that comes back to the door the next time the shop is opened.
+function levelUp(item) {
+  const rumble = () => { tone(70, 40, 1.6, 'sawtooth', 0, .25); tone(55, 35, 1.6, 'square', .2, .1); }, you = S.name ? esc(S.name) + ', du' : 'Du';
+  const arrive = () => {
+    if (lvl() < 2) { S.lv = 2; S.tix += 5; save(); }
+    show('lvup', `<div class="center"><div class="pic dance"><span>🪐</span><span>${S.set.pet}</span><span>🚀</span></div><h1 class="lvh">⭐ NIVÅ 2 ⭐</h1><p><b>${you} är nu rymdäventyrare!</b></p>
+      <div class="card news"><p>🛒 <b>Rymdaffären</b> har öppnat: ${SHOP2.length} nya prylar</p><p>🎮 <b>Fyra nya pausspel</b> i rymden</p><p>👽 👾 <b>Två nya kompisar</b> under ⚙️</p><p>🎟️ <b>Fem pausspel</b> i present</p></div>
+      <p><button class="btn big" id="bM">🎮 Prova rymdspelen</button> <button class="btn big ghost" id="bS">🛒 Rymdaffären</button> <button class="btn ghost" id="bK">Kartan</button></p></div>`, 'space');
+    SFX.fanfare(); rain(['🚀', '⭐', '🪐', '👽', '🌟'], 40); setTimeout(parade, 900); chain(() => sayNamed('wow'), () => tell('lvUp'));
+    $('#bM').onclick = mini; $('#bS').onclick = () => shop(true); $('#bK').onclick = () => map();
+  };
+  const launch = () => {
+    show('lvup', `<div class="center"><h1>Håll i dig!</h1><div class="count" id="cnt"></div><div class="rocket" id="rk">🚀<span>${S.set.pet}</span></div></div>`, 'space');
+    const cnt = $('#cnt'); SFX.pop();
+    chain(() => tell('lvGo'), ...[['3', 'three'], ['2', 'two'], ['1', 'one']].map(([n, en]) => async () => { cnt.innerHTML = `<b>${n}</b><small>${en}</small>`; tone(440, 440, .2, 'square', 0, .1); await Promise.all([sayEn(en), wait(1000)]); }),
+      async () => { cnt.innerHTML = '<b>🔥</b><small>Blast off!</small>'; rumble(); $('#rk').classList.add('go'); rain(['⭐', '✨', '🌟'], 30); await Promise.all([sayEn('Blast off!'), wait(2700)]); }, arrive);
+  };
+  const door = () => {
+    show('lvup', `<div class="center"><div class="pic dance"><span>🏆</span><span>${S.set.pet}</span><span>🏆</span></div><h1>${you} har köpt ALLT i hela affären!</h1>
+      <div class="card" style="max-width:36em">Det har ingen någonsin gjort förut.<br><b>Längst in i affären öppnas en hemlig dörr …</b></div><button class="door" id="bD">🚪<i>✨</i></button><p><b>Tryck på dörren!</b></p></div>`, 'map');
+    SFX.fanfare(); rain(SHOP.map(x => x[0]), 30); chain(() => sayNamed('wow'), () => tell('lvAll'));
+    $('#bD').onclick = launch;
+  };
+  if (!item) return door();
+  show('lvup', `<div class="center"><div class="pic">${item[0]}</div><h1 id="lvH">Du köpte ${esc(item[2])}!</h1></div><div class="swirl" id="lvS">${SHOP.map((x, i) => `<span style="--i:${i}">${x[0]}</span>`).join('')}</div>`, 'map');
+  SFX.fanfare(); rain([item[0], '🪙'], 16);
+  chain(() => tell('bought'), () => S.set.sv ? say('s', D.perk[item[3]]) : wait(1200), () => wait(500),
+    async () => { $('#lvH').textContent = 'Vänta … vad är det som händer?!'; app.classList.add('quake'); $('#lvS').classList.add('in'); rumble(); setTimeout(rumble, 1500); await Promise.all([tell('lvWait'), wait(3300)]); }, door);
+}
+// Everything in the space shop has been bought as well.
+function levelMax(item) {
+  S.lv = 3; S.tix += 10; save();
+  show('lvup', `<div class="center"><div class="pic dance"><span>👑</span><span>${S.set.pet}</span><span>🐉</span></div><h1 class="lvh">👑 RYMDMÄSTARE 👑</h1><p><b>Du köpte ${esc(item[2])}, och nu har du köpt allt i hela rymden!</b></p>
+    <div class="card news"><p>🐉 <b>En drake</b> som kompis under ⚙️</p><p>🎟️ <b>Tio pausspel</b> i present</p></div>
+    <p><button class="btn big" id="bM">🎮 Pausspel</button> <button class="btn big ghost" id="bK">Kartan</button></p></div>`, 'space');
+  SFX.fanfare(); rain(['👑', '⭐', '🐉', '🌟', ...SHOP2.map(x => x[0])], 40); setTimeout(parade, 900); chain(() => sayNamed('wow'), () => tell('lvMax'));
+  $('#bM').onclick = mini; $('#bK').onclick = () => map();
 }
 
 function settings() {
-  const have = PETS.slice(0, worldsDone() + 1).flat(), row = (label, html) => `<b>${label}</b><div class="pick">${html}</div>`, onoff = (k) => [[true, 'På'], [false, 'Av']].map(([v, t]) => `<button data-k="${k}" data-v="${v}" class="${S.set[k] === v ? 'on' : ''}">${t}</button>`).join('');
+  const more = LVPETS.slice(0, lvl() - 1).flat(), have = [...PETS.slice(0, worldsDone() + 1).flat(), ...more], row = (label, html) => `<b>${label}</b><div class="pick">${html}</div>`, onoff = (k) => [[true, 'På'], [false, 'Av']].map(([v, t]) => `<button data-k="${k}" data-v="${v}" class="${S.set[k] === v ? 'on' : ''}">${t}</button>`).join('');
   show('settings', `<div class="top"><button class="chip" id="bX">← Kartan</button><h1>⚙️ Gör spelet till ditt</h1></div><div class="scroll"><div class="set card">
     ${row('Röst', VOICES.map(([v, t]) => `<button data-k="voice" data-v="${v}" class="${S.set.voice === v ? 'on' : ''}">${t}</button>`).join(''))}
-    ${row('Kompis', PETS.flat().map(p => `<button class="em ${S.set.pet === p ? 'on' : ''}" data-k="pet" data-v="${p}" ${have.includes(p) ? '' : 'disabled'}>${have.includes(p) ? p : '🔒'}</button>`).join(''))}
+    ${row('Kompis', [...PETS.flat(), ...more].map(p => `<button class="em ${S.set.pet === p ? 'on' : ''}" data-k="pet" data-v="${p}" ${have.includes(p) ? '' : 'disabled'}>${have.includes(p) ? p : '🔒'}</button>`).join(''))}
     ${row('Ha på sig<br>(högst tre)', [...HATS, ...S.own].map(h => `<button class="em ${h ? S.set.wear.includes(h) ? 'on' : '' : S.set.wear.length ? '' : 'on'}" data-wear="${h}">${h || '🚫'}</button>`).join(''))}
     ${row('Färg', PALS.map((c, i) => `<button data-k="pal" data-v="${i}" class="${S.set.pal === i ? 'on' : ''}" style="background:${c};color:#fff">${S.set.pal === i ? '✔' : '&nbsp;'}</button>`).join(''))}
     ${row('Ljud vid rätt svar', SOUNDS.map(([v, t]) => `<button data-k="snd" data-v="${v}" class="${S.set.snd === v ? 'on' : ''}">${t}</button>`).join(''))}
@@ -480,7 +540,7 @@ function settings() {
 // For the grown-up: what has been done, and what has been hardest.
 function adult() {
   const hard = Object.entries(S.stat).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, n]) => { const m = /^(\w)(\d+)\.(\d+)$/.exec(k), it = item({ t: m[1], li: +m[2], i: +m[3] }); return `<tr><td>${esc(it[0])}</td><td>${esc(it[1])}</td><td>${n}</td></tr>`; }).join('');
-  $('#adult').innerHTML = `<div class="card" style="margin:1em auto;max-width:52em"><p><b>${Object.keys(S.done).length} av 50 nivåer klara</b> · ${stars()} stjärnor av 150 · pausspel kvar: ${S.tix} · ramsor: ${Object.keys(S.rhyme).length} av ${D.rhymes.length} klara · djur i Australien: ${Object.keys(S.oz).length} av ${D.oz.length} stavade</p>
+  $('#adult').innerHTML = `<div class="card" style="margin:1em auto;max-width:52em"><p><b>${Object.keys(S.done).length} av 50 nivåer klara</b> · ${stars()} stjärnor av 150 · nivå ${lvl()} · prylar: ${S.own.length} av ${ALLSHOP.length} · pausspel kvar: ${S.tix} · ramsor: ${Object.keys(S.rhyme).length} av ${D.rhymes.length} klara · djur i Australien: ${Object.keys(S.oz).length} av ${D.oz.length} stavade</p>
     <table><tr><th>Svårast just nu</th><th></th><th>Fel</th></tr>${hard || '<tr><td colspan="3">Inga fel sparade.</td></tr>'}</table>
     <p class="pick" style="justify-content:center"><button id="aNext">Lås upp nästa nivå</button><button id="aReset">Nollställ allt (tryck två gånger)</button></p></div>`;
   $('#aNext').onclick = () => { const n = nextLevel(); if (!S.done[n]) { S.done[n] = 1; if (S.run && S.run.li === n) S.run = null; save(); } adult(); };
@@ -530,7 +590,7 @@ function rhyme(key) {
     // The voice says what to do the first time a kind of question comes, and now and then after that.
     const tk = { fill: q.board ? 'rFill' : 'rFast', sort: 'rSort', back: 'rBack', mean: 'rMean', order: 'rOrder', next: 'rNext' }[q.k];
     const lead = () => { if (!tk) return Promise.resolve(); const n = toldK[tk] = (toldK[tk] || 0) + 1; return n === 1 || n % 4 === 0 ? tell(tk) : Promise.resolve(); };
-    const coin = n => { S.coins += n; save(); const c = $('#cn'); c.textContent = '🪙 ' + S.coins; c.insertAdjacentHTML('beforeend', `<span class="plus">+${n}</span>`); };
+    const coin = n => { n *= perk('brain') ? 2 : 1; S.coins += n; save(); const c = $('#cn'); c.textContent = '🪙 ' + S.coins; c.insertAdjacentHTML('beforeend', `<span class="plus">+${n}</span>`); };
     const fb = (ok, head, line) => { stage.insertAdjacentHTML('beforeend', `<div class="fb ${ok ? 'ok' : 'bad'}"><span class="ic">${ok ? '✔' : '✘'}</span><span><span class="h">${head}</span><b>${esc(disp(line))}</b><small>= ${esc(line[2])}</small></span></div>`); stage.lastElementChild.scrollIntoView({ block: 'nearest' }); };
     function right(line, after = []) {
       row++; SFX[S.set.snd](); $('#pet').classList.add('hop'); $('#rn').classList.add('loop'); coin(row >= 5 ? 2 : 1);
@@ -606,7 +666,7 @@ function rhyme(key) {
       <p><button class="btn big" id="bN">Fler ramsor ➜</button> <button class="btn big ghost" id="bA">🔁 En gång till</button> ${S.tix ? `<button class="btn big ghost" id="bM">🎮 Pausspel (${S.tix})</button> ` : ''}<button class="btn ghost" id="bK">Kartan</button></p></div>`, sc);
     SFX.fanfare(); rain(['⭐', '🎵', '🎉', r.em], 20); if (S.set.silly) setTimeout(parade, 800);
     chain(() => sayNamed('good'), () => tell('rDone'), sayAll, () => tell('chest'));
-    $('#bG').onclick = () => { const n = perfect ? 20 + rnd(16) : 5 + rnd(11); S.coins += n; save(); $('#bG').classList.add('open'); $('#bG').textContent = '🪙'; $('#bG').disabled = true;
+    $('#bG').onclick = () => { const n = (perfect ? 20 + rnd(16) : 5 + rnd(11)) * (perk('chest') ? 2 : 1); S.coins += n; save(); $('#bG').classList.add('open'); $('#bG').textContent = '🪙'; $('#bG').disabled = true;
       $('#cW').textContent = `Du fick ${n} mynt!${ticket ? ' Och ett pausspel! 🎮' : ''}`; $('#cF').hidden = false; SFX.fanfare(); rain(['🪙', '⭐'], 18); chain(() => sayNamed('gift'), () => sayEn(pick(D.praise)[0])); };
     $('#bN').onclick = () => rhymes(); $('#bA').onclick = () => rhyme(key); if ($('#bM')) $('#bM').onclick = mini; $('#bK').onclick = () => map();
   }
@@ -672,7 +732,7 @@ function oz(i) {
       if (el.dataset.c === L[j]) {
         el.classList.add('used'); s.textContent = L[j]; s.classList.remove('e', 'on'); s.classList.add('got'); n++; SFX.pop(); app.querySelectorAll('.ozt .hint').forEach(t => t.classList.remove('hint')); mark();
         if (n < blanks.length) return;
-        const gain = whole ? 3 : 1, pr = pick(D.praise); S.coins += gain; save(); const c = $('#cn'); c.textContent = '🪙 ' + S.coins; c.insertAdjacentHTML('beforeend', `<span class="plus">+${gain}</span>`);
+        const gain = (whole ? 3 : 1) * (perk('brain') ? 2 : 1), pr = pick(D.praise); S.coins += gain; save(); const c = $('#cn'); c.textContent = '🪙 ' + S.coins; c.insertAdjacentHTML('beforeend', `<span class="plus">+${gain}</span>`);
         SFX[S.set.snd](); $('#pet').classList.add('hop'); $('#rn').classList.add('loop'); $('.ozt').remove();
         if (whole && slips.size && !q.again) Q.push({ k: 'spell', again: 1 });
         stage.insertAdjacentHTML('beforeend', `<div class="fb ok"><span class="ic">✔</span><span><span class="h">${esc(pr[0])} <i>· ${esc(pr[1])}</i></span><b>${esc(a.en)}</b><small>= ${esc(a.sv)}</small></span></div>`); stage.lastElementChild.scrollIntoView({ block: 'nearest' });
@@ -697,7 +757,7 @@ function oz(i) {
       <p><button class="btn big" id="bN">Nästa djur ➜</button> <button class="btn big ghost" id="bH">Alla djur</button> <button class="btn big ghost" id="bA">🔁 En gång till</button> ${S.tix ? `<button class="btn big ghost" id="bM">🎮 Pausspel (${S.tix})</button> ` : ''}<button class="btn ghost" id="bK">Kartan</button></p></div>`, sc);
     SFX.fanfare(); rain(['⭐', '📷', '🎉', '🦘'], 20); if (S.set.silly) setTimeout(parade, 800);
     chain(() => sayNamed('good'), () => tell('ozDone'), () => sayEn(a.en), () => tell('chest'));
-    $('#bG').onclick = () => { const n = perfect ? 20 + rnd(16) : 5 + rnd(11); S.coins += n; save(); $('#bG').classList.add('open'); $('#bG').textContent = '🪙'; $('#bG').disabled = true;
+    $('#bG').onclick = () => { const n = (perfect ? 20 + rnd(16) : 5 + rnd(11)) * (perk('chest') ? 2 : 1); S.coins += n; save(); $('#bG').classList.add('open'); $('#bG').textContent = '🪙'; $('#bG').disabled = true;
       $('#cW').textContent = `Du fick ${n} mynt!${ticket ? ' Och ett pausspel! 🎮' : ''}`; $('#cF').hidden = false; SFX.fanfare(); rain(['🪙', '⭐'], 18); chain(() => sayNamed('gift'), () => sayEn(pick(D.praise)[0])); };
     $('#bN').onclick = () => oz(nxt); $('#bH').onclick = () => ozHub(); $('#bA').onclick = () => oz(i); if ($('#bM')) $('#bM').onclick = mini; $('#bK').onclick = () => map();
   }
@@ -707,39 +767,45 @@ function oz(i) {
 // ---- Break games: one go for every finished stage ----
 const GAMES = [['whack', '🐹', 'Pricka djuren', 'Tryck på djuren som tittar upp. Akta bajset!'], ['rain', '🌧️', 'Djurregn', 'Fånga djuren som faller. Rör inte kaktusen!'], ['roo', '🦘', 'Känguruhopp', 'Hoppa över kaktusarna och ta stjärnorna. Men stå kvar på marken när fåglarna kommer!'],
   ['memory', '🃏', 'Djurmemory', 'Vänd två kort i taget och hitta paren. Fel par kostar en poäng!'], ['catch', '🧺', 'Fruktfångaren', 'Dra korgen och fånga frukten. Tappa ingen, och akta kaktusar och bajs!'], ['simon', '🎶', 'Härma djuren', 'Titta vilka djur som blinkar och tryck i samma ordning.']];
+const GAMES2 = [['ship', '🚀', 'Rymdskeppet', 'Dra skeppet fram och tillbaka. Det skjuter själv! Träffa asteroiderna, men krocka inte.'], ['worm', '🐛', 'Stjärnmasken', 'Tryck dit masken ska krypa. Ät stjärnor och bli längre, men krocka inte!'],
+  ['fly', '🛸', 'Ufoflyget', 'Håll in för att flyga upp, släpp för att sjunka. Ta stjärnorna och akta asteroiderna!'], ['odd', '👽', 'Hitta den udda', 'En är inte som de andra. Hitta den så fort du kan!']];
 function mini() {
+  const two = lvl() >= 2, card = ([id, em, name, how]) => `<button class="card" data-g="${id}" style="width:${two ? 13 : 15}em" ${S.tix ? '' : 'disabled'}><div class="pic">${em}</div><b>${name}</b>${two && S.hi[id] == null && GAMES2.some(g => g[0] === id) ? ' <i class="new">NY!</i>' : ''}<br><small>${how}</small><br><small>🏅 Rekord: ${S.hi[id] || 0}</small></button>`;
   show('mini', `<div class="top"><button class="chip" id="bX">← Kartan</button><h1>🎮 Pausspel</h1><span class="chip">🎟️ ${S.tix} kvar</span></div>
     <div class="center">${S.tix ? '<p>Välj ett spel. Varje spel kostar en biljett.</p>' : '<p><b>Biljetterna är slut!</b> Klara en etapp till så får du en ny.</p>'}
-    <div class="grid">${GAMES.map(([id, em, name, how]) => `<button class="card" data-g="${id}" style="width:15em" ${S.tix ? '' : 'disabled'}><div class="pic">${em}</div><b>${name}</b><br><small>${how}</small><br><small>🏅 Rekord: ${S.hi[id] || 0}</small></button>`).join('')}</div><p>${S.own.length ? `Dina prylar hjälper dig: ${S.own.join(' ')}` : 'I 🛍️ affären finns saker som hjälper dig i spelen.'}</p></div>`);
+    ${two ? `<p><b>🚀 Rymdspel</b></p><div class="grid">${GAMES2.map(card).join('')}</div><p><b>🐾 Djurspel</b></p>` : ''}<div class="grid">${GAMES.map(card).join('')}</div><p>${S.own.length > 12 ? `Dina ${S.own.length} prylar hjälper dig i spelen.` : S.own.length ? `Dina prylar hjälper dig: ${S.own.join(' ')}` : 'I 🛍️ affären finns saker som hjälper dig i spelen.'}</p></div>`, two ? 'space' : undefined);
   $('#bX').onclick = () => map(); if (!S.tix) chain(() => tell('notix'));
   on('[data-g]', el => { if (!S.tix) return; S.tix--; save(); game(el.dataset.g); });
 }
 function game(id) {
-  const ANIMALS = ['🐶', '🐱', '🐰', '🦊', '🐻', '🐨', '🐸', '🐵', '🐷', '🐮', '🦁', '🐧'], g = GAMES.find(x => x[0] === id);
+  const ANIMALS = ['🐶', '🐱', '🐰', '🦊', '🐻', '🐨', '🐸', '🐵', '🐷', '🐮', '🦁', '🐧'], g = [...GAMES2, ...GAMES].find(x => x[0] === id), inSpace = GAMES2.includes(g);
   // What has been bought in the shop helps here.
-  const P = Object.fromEntries(SHOP.map(x => [x[3], S.own.includes(x[0])])), mine = SHOP.filter(x => S.own.includes(x[0])).map(x => x[0]).join('');
-  show('game', `<div class="top"><h1>${g[1]} ${g[2]}</h1><span class="chip" id="gP">${mine || 'Inga prylar än'}</span><span class="chip" id="gT">⏱️</span><span class="chip" id="gS">⭐ 0</span></div><div id="field"></div>`);
+  const P = Object.fromEntries(ALLSHOP.map(x => [x[3], S.own.includes(x[0])])), mine = S.own.length > 12 ? `🎒 ${S.own.length} prylar` : ALLSHOP.filter(x => S.own.includes(x[0])).map(x => x[0]).join(''), star = () => P.star2 ? 4 : 2;
+  show('game', `<div class="top"><h1>${g[1]} ${g[2]}</h1><span class="chip" id="gP">${mine || 'Inga prylar än'}</span><span class="chip" id="gT">⏱️</span><span class="chip" id="gS">⭐ 0</span></div><div id="field"${inSpace ? ' class="space"' : ''}></div>`, inSpace ? 'space' : lvl() > 1 ? 'map' : undefined);
   chain(() => tell(id), () => sayNamed('luck'));
-  const field = $('#field'), timers = []; let score = (P.head ? 10 : 0) + (P.start ? 25 : 0), left = 40 + (P.time ? 10 : 0) + (P.time2 ? 10 : 0), over = false, combo = 0, lives = ['roo', 'catch', 'simon'].includes(id) ? 3 + (P.life ? 1 : 0) + (P.life2 ? 1 : 0) : 0;
+  const field = $('#field'), timers = []; let score = (P.head ? 10 : 0) + (P.start ? 25 : 0) + (P.start2 ? 50 : 0), left = 40 + (P.time ? 10 : 0) + (P.time2 ? 10 : 0) + (P.time3 ? 15 : 0), over = false, combo = 0, lives = ['roo', 'catch', 'simon', 'ship', 'worm', 'fly'].includes(id) ? 3 + (P.life ? 1 : 0) + (P.life2 ? 1 : 0) + (P.life3 ? 1 : 0) : 0;
+  const full = lives;
   const hud = () => { if ($('#gS')) { $('#gS').textContent = `⭐ ${score}${combo >= 5 ? ` 🔥${combo}` : ''}${lives ? ' · ' + '❤️'.repeat(lives) : ''}`; $('#gT').textContent = '⏱️ ' + left; } };
   const float = (el, text) => { const r = el.getBoundingClientRect(), f = document.createElement('div'); f.className = 'pts'; f.textContent = text; f.style.left = r.left + r.width / 2 + 'px'; f.style.top = r.top + 'px'; document.body.append(f); setTimeout(() => f.remove(), 800); };
   // Points: doubled by the rocket, three times with the dinosaur, and every fifth hit in a row (every third with the fire hat) gives two more.
-  const hit = (n, el) => { n *= P.dino ? 3 : P.double ? 2 : 1; combo++; if (combo % (P.combo ? 3 : 5) === 0) n += 2; score += n; SFX.pop(); if (el) float(el, '+' + n); hud(); };
+  const hit = (n, el) => { n *= P.x4 ? 4 : P.dino ? 3 : P.double ? 2 : 1; combo++; if (combo % (P.combo ? 3 : 5) === 0) n += 2; score += n; SFX.pop(); if (el) float(el, '+' + n); hud(); };
   // Something that should not be touched: with the poo hat it gives points, with the flower nothing happens.
   const oops = el => { if (P.poop) return hit(3, el); combo = 0; if (P.safe) { SFX.boing(); if (el) float(el, '🌸'); } else { score = Math.max(0, score - 2); SFX.prutt(); if (el) float(el, '−2'); } hud(); };
   const end = () => { if (over) return; over = true; stopGame = null; timers.forEach(clearInterval);
-    const rec = score > (S.hi[id] || 0), coins = Math.min(40, Math.floor(score / 4)) * (P.gem ? 2 : 1); if (rec) S.hi[id] = score; S.coins += coins; save(); SFX.fanfare(); rain(rec ? ['🏅', '⭐', '🪙'] : ['🪙'], 14);
+    const rec = score > (S.hi[id] || 0), coins = Math.min(40, Math.floor(score / 4)) * (P.gem2 ? 3 : P.gem ? 2 : 1) + (P.bag ? 5 : 0); if (rec) S.hi[id] = score; S.coins += coins; save(); SFX.fanfare(); rain(rec ? ['🏅', '⭐', '🪙'] : ['🪙'], 14);
     show('gameover', `<div class="center"><div class="pic">${g[1]}</div><h1>${score} poäng!${rec ? ' Nytt rekord! 🏅' : ''}</h1><div class="card"><b>Du tjänade 🪙 ${coins} mynt</b><br><small>Nu har du 🪙 ${S.coins}. I affären finns saker som gör dig ännu bättre!</small></div>
       <p>${S.tix ? `<button class="btn big" id="bM">🎮 Spela igen (${S.tix} kvar)</button> ` : ''}<button class="btn big ghost" id="bS">🛍️ Affären</button> <button class="btn big ghost" id="bK">Tillbaka till äventyret ➜</button></p></div>`);
     if ($('#bM')) $('#bM').onclick = mini; $('#bS').onclick = () => shop(true); $('#bK').onclick = () => S.run ? play() : map(); };
   stopGame = () => { over = true; timers.forEach(clearInterval); };
   // A life lost, in the games that have lives.
   const lose = () => { combo = 0; lives--; SFX.prutt(); hud(); if (lives <= 0) end(); };
-  timers.push(setInterval(() => { left--; hud(); if (left <= 0) end(); }, 1000));
+  timers.push(setInterval(() => { left--; if (P.robot) score++; hud(); if (left <= 0) end(); }, 1000));
+  // The plaster: a life comes back every fifteen seconds.
+  if (P.regen && lives) timers.push(setInterval(() => { if (lives < full) { lives++; SFX.pling(); hud(); } }, 15000));
   const golden = () => P.banana && Math.random() < .12;
   let sweep = () => {};
   // The UFO: every ten seconds it catches everything on the screen.
-  if (P.ufo) timers.push(setInterval(() => { const u = document.createElement('div'); u.className = 'fly'; u.textContent = '🛸'; u.style.top = '18vh'; u.style.animationDuration = '1.6s'; document.body.append(u); setTimeout(() => u.remove(), 2000); SFX.fanfare(); sweep(); }, 10000));
+  if (P.ufo) timers.push(setInterval(() => { const u = document.createElement('div'); u.className = 'fly'; u.textContent = '🛸'; u.style.top = '18vh'; u.style.animationDuration = '1.6s'; document.body.append(u); setTimeout(() => u.remove(), 2000); SFX.fanfare(); sweep(); }, P.ufo2 ? 5000 : 10000));
   hud();
   if (id === 'whack') {
     field.innerHTML = `<div class="holes">${'<button class="hole"></button>'.repeat(12)}</div>`;
@@ -795,6 +861,80 @@ function game(id) {
       else { showing = true; float(b, '✘'); says('Oj! Titta en gång till.'); lose(); if (!over) setTimeout(() => { if (!over) round(true); }, 1000); } });
     sweep = () => hit(2, field);
     round();
+  } else if (id === 'ship') {
+    // The ship follows the finger and shoots by itself. A rock that is hit gives points; one that reaches the ship costs a life. A star is caught with the ship.
+    field.innerHTML = `<div id="basket" class="ship">🚀</div>`; field.style.touchAction = 'none';
+    const sh = $('#basket'), T0 = left; let sx = 50, rocks = [], bolts = [], t0 = performance.now(), spawn = .6, fire = 0;
+    const move = e => { const r = field.getBoundingClientRect(); sx = Math.max(5, Math.min(95, (e.clientX - r.left) / r.width * 100)); sh.style.left = sx + '%'; };
+    field.onpointerdown = field.onpointermove = move;
+    const mk = (cls, text, x, y) => { const el = document.createElement('div'); el.className = cls; el.textContent = text; el.style.left = x + '%'; el.style.top = y + '%'; field.append(el); return el; };
+    const boom = o => { o.hit = true; o.el.textContent = '💥'; setTimeout(() => o.el.remove(), 250); hit(o.pts, o.el); };
+    sweep = () => rocks.forEach(o => { if (!o.hit && o.kind !== 'star') boom(o); });
+    timers.push(setInterval(() => { const t = performance.now(), dt = Math.min(.05, (t - t0) / 1000), hard = Math.min(1, (T0 - left) / 40); t0 = t;
+      fire -= dt; if (fire <= 0) { fire = .34; (P.laser ? [-4, 4] : [0]).forEach(d => bolts.push({ x: sx + d, y: 72, el: mk('bolt', '', sx + d, 72) })); tone(900, 500, .05, 'square', 0, .025); }
+      spawn -= dt;
+      if (spawn <= 0) { const r = Math.random(), kind = golden() ? 'banana' : r < .14 ? 'star' : r < .34 ? 'alien' : 'rock', x = 6 + rnd(89);
+        rocks.push({ x, x0: x, y: -10, kind, pts: kind === 'alien' ? 3 : kind === 'banana' ? 5 : 1, v: 16 + hard * 20 + Math.random() * 8, ph: Math.random() * 6, el: mk('drop2', kind === 'star' ? '⭐' : kind === 'alien' ? pick(['👾', '👽', '🛸']) : kind === 'banana' ? '🍌' : pick(['☄️', '🪨', '🌑']), x, -10) }); spawn = (1 - hard * .5) * (.7 + Math.random() * .6); }
+      bolts = bolts.filter(b => { b.y -= 130 * dt; b.el.style.top = b.y + '%'; if (b.y < -5 || over) { b.el.remove(); return false; }
+        const o = rocks.find(o => !o.hit && o.kind !== 'star' && Math.abs(o.x - b.x) < 6 && Math.abs(o.y + 6 - b.y) < 8); if (o) { boom(o); b.el.remove(); return false; } return true; });
+      rocks = rocks.filter(o => { if (over || o.hit) return false; o.y += o.v * dt; if (o.kind === 'alien') o.x = Math.max(5, Math.min(95, o.x0 + Math.sin(t / 500 + o.ph) * 12)); o.el.style.top = o.y + '%'; o.el.style.left = o.x + '%';
+        if (o.y > 64 && o.y < 86 && Math.abs(o.x - sx) < 8) { o.el.remove(); if (o.kind === 'star' || o.kind === 'banana') hit(o.kind === 'star' ? star() : 5, sh); else { float(sh, '💥'); sh.classList.add('ouch'); setTimeout(() => sh.classList.remove('ouch'), 500); lose(); } return false; }
+        if (o.y > 100) { o.el.remove(); return false; } return true; });
+    }, 16));
+  } else if (id === 'worm') {
+    // The worm crawls over a board of squares, towards where the finger last pressed or swiped, and comes out on the other side at an edge. A star makes it longer. Its own body and the rocks cost a life.
+    const r0 = field.getBoundingClientRect(), cols = r0.width > r0.height ? 14 : 9, rows = Math.max(6, Math.round(cols * r0.height / r0.width)), cw = 100 / cols, ch = 100 / rows, T0 = left;
+    field.style.touchAction = 'none'; field.style.fontSize = Math.min(r0.width / cols, r0.height / rows) * .8 + 'px';
+    let body, dir, want, food, rocks = [], eaten = 0, acc = 0, t0 = performance.now(), down = null;
+    const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    const free = () => { for (;;) { const c = [rnd(cols), rnd(rows)]; if (!body.some(b => same(b, c)) && !rocks.some(b => same(b, c)) && !(food && same(food, c)) && c[1] !== body[0][1]) return c; } };
+    const reset = () => { const y = Math.floor(rows / 2); body = [[4, y], [3, y], [2, y]]; dir = want = [1, 0]; rocks = rocks.filter(c => c[1] !== y); };
+    const cell = ([x, y], em, cls = '') => `<i class="wc ${cls}" style="left:${x * cw}%;top:${y * ch}%;width:${cw}%;height:${ch}%">${em}</i>`;
+    const draw = () => { field.innerHTML = cell(food, food[2]) + rocks.map(c => cell(c, '☄️')).join('') + body.map((c, i) => cell(c, i ? '🟢' : '🐛', i ? 'b' : '')).join(''); };
+    const newFood = () => { food = null; food = free(); food[2] = golden() ? '🍌' : '⭐'; };
+    const turn = d => { if (!same(d, [-dir[0], -dir[1]])) want = d; };
+    field.onpointerdown = e => { down = [e.clientX, e.clientY]; const r = field.getBoundingClientRect(), h = body[0], dx = (e.clientX - r.left) / r.width * cols - (h[0] + .5), dy = (e.clientY - r.top) / r.height * rows - (h[1] + .5);
+      // Along the way it already crawls, or straight back, there is nothing to turn to: then it turns across, towards the finger.
+      const a = [Math.sign(dx) || 1, 0], b = [0, Math.sign(dy) || 1], first = Math.abs(dx) > Math.abs(dy) ? a : b; turn(first[0] && dir[0] || first[1] && dir[1] ? (first === a ? b : a) : first); };
+    field.onpointermove = e => { if (!down) return; const dx = e.clientX - down[0], dy = e.clientY - down[1]; if (Math.hypot(dx, dy) < 30) return; turn(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]); down = [e.clientX, e.clientY]; };
+    field.onpointerup = field.onpointercancel = () => { down = null; };
+    const crawl = () => { dir = want; const h = [(body[0][0] + dir[0] + cols) % cols, (body[0][1] + dir[1] + rows) % rows];
+      if (body.slice(0, -1).some(b => same(b, h)) || rocks.some(b => same(b, h))) { float(field, '💥'); lose(); if (over) return; reset(); return draw(); }
+      body.unshift(h);
+      if (same(h, food)) { hit(food[2] === '🍌' ? 5 : star(), field); eaten++; newFood(); if (eaten % 4 === 0 && rocks.length < 6) rocks.push(free()); } else body.pop();
+      draw(); };
+    reset(); newFood(); draw();
+    sweep = () => { hit(star(), field); newFood(); draw(); };
+    timers.push(setInterval(() => { const t = performance.now(); acc += Math.min(.1, (t - t0) / 1000); t0 = t; const every = (.27 - Math.min(1, (T0 - left) / 40) * .09) * (P.calm ? 1.3 : 1); if (acc >= every) { acc = 0; crawl(); } }, 16));
+  } else if (id === 'fly') {
+    // The saucer rises while a finger is held down and sinks when it is let go. Stars give points, a rock costs a life.
+    field.innerHTML = `<div id="roo">🛸</div>`; field.style.touchAction = 'none';
+    const u = $('#roo'), T0 = left, k = P.calm ? .75 : 1; let y = .5, vy = 0, held = false, obs = [], t0 = performance.now(), spawn = 1;
+    field.onpointerdown = () => { held = true; }; field.onpointerup = field.onpointerleave = field.onpointercancel = () => { held = false; };
+    sweep = () => obs.forEach(o => { if (!o.hit && o.kind === 'rock') { o.hit = true; o.el.textContent = '✨'; hit(1, u); } });
+    timers.push(setInterval(() => { const t = performance.now(), dt = Math.min(.05, (t - t0) / 1000), hard = Math.min(1, (T0 - left) / 40); t0 = t;
+      vy = Math.max(-.9, Math.min(.9, vy + (held ? 2.6 : -2.2) * dt)); y += vy * dt; if (y <= 0) { y = 0; vy = 0; } if (y >= 1) { y = 1; vy = 0; } u.style.bottom = 4 + y * 76 + '%'; u.style.transform = `rotate(${-vy * 18}deg)`;
+      spawn -= dt;
+      if (spawn <= 0) { const r = Math.random(), kind = golden() ? 'banana' : r < .3 ? 'star' : 'rock', oy = kind === 'rock' && Math.random() < .5 ? Math.max(0, Math.min(1, y + (Math.random() - .5) * .3)) : Math.random(), el = document.createElement('div');
+        el.className = 'cactus'; el.textContent = kind === 'star' ? '⭐' : kind === 'banana' ? '🍌' : pick(['☄️', '🪨', '🌑', '👾']); el.style.bottom = 4 + oy * 76 + '%'; el.style.left = '105%'; field.append(el); obs.push({ x: 105, y: oy, el, kind }); spawn = (1 - hard * .45) * (.7 + Math.random() * .6) / k; }
+      const speed = (52 + hard * 50) * k;
+      obs = obs.filter(o => { if (over) return false; o.x -= speed * dt; o.el.style.left = o.x + '%';
+        if (!o.hit && o.x < 19 && o.x > 3 && Math.abs(o.y - y) < .13) { o.hit = true; if (o.kind === 'rock') { o.el.textContent = '💥'; float(u, '💥'); u.classList.add('ouch'); setTimeout(() => u.classList.remove('ouch'), 500); lose(); if (over) return false; } else { o.el.textContent = '✨'; hit(o.kind === 'star' ? star() : 5, u); } }
+        if (o.x < -10) { o.el.remove(); if (!o.hit && o.kind === 'rock') hit(1, u); return false; } return true; });
+    }, 16));
+  } else if (id === 'odd') {
+    // Many of one kind and one that is not, or one that looks the other way: it is to be found. The board grows as it goes.
+    const PAIRS = [['👽', '👾'], ['🌕', '🌝'], ['🚀', '🛸'], ['⭐', '🌟'], ['🪐', '🌍'], ['🐶', '🐺'], ['🐱', '🐯'], ['🐻', '🐨'], ['🍎', '🍅'], ['😀', '😄'], ['🌛', '🌜'], ['🐸', '🐢'], ['🦁', '🐯'], ['🍊', '🍑']], TURN = ['🚀', '🐊', '🦖', '🐕', '🦆', '🐠', '🐌', '🚗', '🦘'];
+    let won = 0, lock = false, hintT, solve = () => {};
+    const deal = () => { clearTimeout(hintT); const n = Math.min(6, 3 + Math.floor(won / 3)), r = field.getBoundingClientRect(), wide = r.width > r.height, cols = wide ? n + 1 : n, rows = wide ? n : n + 1, odd = rnd(cols * rows), flip = Math.random() < .3, [a, b] = flip ? [pick(TURN)] : shuffle(pick(PAIRS));
+      field.innerHTML = `<div class="oddg" style="grid-template-columns:repeat(${cols}, 1fr);grid-template-rows:repeat(${rows}, 1fr);font-size:${Math.min(r.width / cols, r.height / rows) * .6}px">${Array.from({ length: cols * rows }, (_, i) => `<button${flip && i === odd ? ' class="fl"' : ''}>${i === odd && !flip ? b : a}</button>`).join('')}</div>`; lock = false;
+      const all = [...field.querySelectorAll('button')], right = () => { lock = true; won++; all[odd].classList.add('yes'); hit(n - 1, all[odd]); setTimeout(() => { if (!over) deal(); }, 450); };
+      solve = () => { if (!lock) right(); };
+      all.forEach((el, i) => el.onpointerdown = () => { if (lock || over) return; if (i === odd) return right();
+        combo = 0; el.classList.add('no'); setTimeout(() => el.classList.remove('no'), 400); if (!P.safe && !P.poop) { score = Math.max(0, score - 1); float(el, '−1'); } SFX.bad(); hud(); });
+      if (P.hint) hintT = setTimeout(() => { if (!over && !lock) all[odd].classList.add('wig'); }, 3000); };
+    sweep = () => solve();
+    deal();
   } else {
     // Jump over what stands on the ground, stay down when a bird comes, and jump for the stars.
     // Jumping all the time does not work: a bird flies at the height of a jump. It gets faster all the while.
@@ -816,7 +956,7 @@ function game(id) {
       const speed = 76 + hard * 66;
       obs = obs.filter(o => { if (over) return false; o.x -= speed * dt; o.el.style.left = o.x + '%';
         if (!o.hit && o.x < 17 && o.x > 5) {
-          if (o.kind === 'star' || o.kind === 'banana') { if (y > .18) { o.hit = true; o.el.textContent = '✨'; hit(o.kind === 'banana' ? 5 : 2, roo); } }
+          if (o.kind === 'star' || o.kind === 'banana') { if (y > .18) { o.hit = true; o.el.textContent = '✨'; hit(o.kind === 'banana' ? 5 : star(), roo); } }
           else if (o.kind === 'bird' ? y > .16 : y < .2) {
             // A cactus costs no life with the poo hat (it gives points) or the flower, as the shop says. The animals still bite, and the birds still hit: standing still all the time must not be a way to win.
             if (o.el.textContent === '🌵' && (P.poop || P.safe)) { o.hit = true; o.el.textContent = P.poop ? '💩' : '🌸'; oops(roo); }

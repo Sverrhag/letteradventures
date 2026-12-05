@@ -177,6 +177,25 @@ table { border-collapse:collapse; margin:0 auto; font-size:.8em; } td, th { padd
 @keyframes pulse { 50% { transform:scale(1.12); } }
 .cred { padding-left:1.2em; } .cred li { margin:.5em 0; } .cred small { opacity:.7; word-break:break-all; }
 @media (max-width:700px) { .ozw b { font-size:1.45em; } .photo img { max-height:28vh; } }
+/* Level 2: space */
+[data-sc="space"] .center > h1, [data-sc="space"] .center > p, [data-sc="space"] .top h1 { color:#fff; text-shadow:0 2px 0 #0009; }
+.chip.lv { background:#2a1a5e; color:#ffd84d; }
+.lvh { font-size:clamp(2em, 9vmin, 4.5em); color:#ffd84d !important; letter-spacing:.05em; animation:pulse 1.4s infinite; } .news { max-width:36em; text-align:left; } .center .news p { margin:.35em 0; }
+.tabs { justify-content:center; } .new { font-style:normal; font-size:.7em; font-weight:900; background:#ff4d6d; color:#fff; border-radius:999px; padding:.1em .5em; vertical-align:middle; animation:pulse 1s infinite; display:inline-block; }
+#app.quake { animation:quake .12s infinite; } @keyframes quake { 25% { transform:translate(-.5em, .2em) rotate(-.5deg); } 75% { transform:translate(.5em, -.2em) rotate(.5deg); } }
+.swirl { position:fixed; left:50%; top:50%; width:0; height:0; z-index:8; pointer-events:none; } .swirl span { position:absolute; left:0; top:0; font-size:2.4em; line-height:1; opacity:0; translate:-50% -50%; }
+.swirl.in span { animation:swirl 3.2s ease-in forwards; animation-delay:calc(var(--i) * .03s); }
+@keyframes swirl { 0% { opacity:1; transform:rotate(calc(var(--i) * 18deg)) translateY(-38vmin) scale(1); } 75% { opacity:1; } 100% { opacity:0; transform:rotate(calc(var(--i) * 18deg + 720deg)) translateY(0) scale(.2); } }
+.door { position:relative; font-size:clamp(5em, 22vmin, 10em); line-height:1; background:none; padding:0; animation:pulse 1s infinite; filter:drop-shadow(0 0 .12em gold) drop-shadow(0 0 .3em #fff); } .door i { position:absolute; right:-.3em; top:-.1em; font-size:.4em; font-style:normal; }
+.count { min-height:clamp(6em, 26vmin, 12em); color:#fff; } .count b { display:block; font-size:clamp(4em, 18vmin, 8em); line-height:1; animation:pop .4s; } .count small { font-size:1.8em; font-weight:800; }
+.rocket { position:relative; font-size:clamp(5em, 22vmin, 10em); line-height:1; transform:rotate(-45deg); } .rocket span { position:absolute; left:50%; top:-.5em; font-size:.4em; translate:-50% 0; transform:rotate(45deg); }
+.rocket.go { animation:blast 2.7s ease-in forwards; } @keyframes blast { 0%, 12% { transform:translateY(.06em) rotate(-45deg); } 6% { transform:translateY(-.03em) rotate(-45deg); } 100% { transform:translateY(-140vh) rotate(-45deg); } }
+#field.space { background:radial-gradient(circle at 20% 30%, #fff 0 .1vmin, #0000 .2vmin) 0 0 / 23vmin 19vmin, radial-gradient(circle at 70% 60%, #fffa 0 .1vmin, #0000 .2vmin) 0 0 / 31vmin 27vmin, #0b1030; color:#fff; }
+#basket.ship { font-size:13vmin; transform:rotate(-45deg); } .ouch { animation:shake .25s 2; filter:brightness(1.6); } .space #roo { left:8%; }
+.bolt { position:absolute; width:.9vmin; height:5vmin; border-radius:1vmin; background:#7df9ff; box-shadow:0 0 1.5vmin #7df9ff; translate:-50% 0; pointer-events:none; }
+.wc { position:absolute; display:flex; align-items:center; justify-content:center; line-height:1; font-style:normal; pointer-events:none; } .wc.b { font-size:.8em; }
+.oddg { position:absolute; inset:0; display:grid; gap:1vmin; padding:1.5vmin; } .oddg button { background:#fff2; border-radius:.2em; line-height:1; padding:0; display:flex; align-items:center; justify-content:center; font-size:1em; }
+.oddg .fl { transform:scaleX(-1); } .oddg .yes { background:#7dffa0; animation:pulse .4s; } .oddg .no { animation:shake .4s; background:#ff7d7d; } .oddg .wig { animation:wig .5s infinite; }
 #ground { position:absolute; left:0; right:0; bottom:0; height:12%; background:#c98b4a; }
 /* Narrow screens: a phone held upright. */
 @media (max-width:700px) { .opts { grid-template-columns:1fr 1fr; } .opts.one { grid-template-columns:1fr; } .opt { font-size:1.1em; padding:.6em .4em; } .pairs { grid-template-columns:1fr 1fr; } .tile { font-size:1.15em; } .tile.l { font-size:1.35em; min-width:2em; }
@@ -194,7 +213,7 @@ table { border-collapse:collapse; margin:0 auto; font-size:.8em; } td, th { padd
 <div id="app"></div>
 <script src="land.js?v=0f649ed84ie"></script>
 <script src="journey.js?v=94db7c4b13qi"></script>
-<script src="data.js?v=8337e1681i64"></script>
-<script src="game.js?v=b1cf9a251zjd"></script>
+<script src="data.js?v=29a7b8681k0r"></script>
+<script src="game.js?v=002280f82eet"></script>
 </body>
 </html>

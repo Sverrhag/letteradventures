@@ -18,7 +18,7 @@ export const clipId = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i
 export const svSaid = s => s.replace(/\s*\([^)]*\)/g, '').replace(/\//g, ', ').trim();
 const tokens = s => s.toLowerCase().replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
 
-const data = { praise: [], praiseSv: [], streak: {}, inst: {}, ui: {}, named: {}, perk: {}, facts: [], saga: [], rhymes: [], oz: [], worlds: [], levels: [] }, known = new Set(), problems = [];
+const data = { praise: [], praiseSv: [], streak: {}, inst: {}, ui: {}, named: {}, perk: {}, extra: [], facts: [], saga: [], rhymes: [], oz: [], worlds: [], levels: [] }, known = new Set(), problems = [];
 let level = null, chant = null;
 const knows = t => known.has(t) || [t.replace(/s$/, ''), t.replace(/es$/, ''), t.replace(/ing$/, ''), t.replace(/ing$/, 'e')].some(b => b !== t && known.has(b));
 for (const raw of readFileSync(join(here, 'content.txt'), 'utf8').split(/\r?\n/)) {
@@ -32,6 +32,7 @@ for (const raw of readFileSync(join(here, 'content.txt'), 'utf8').split(/\r?\n/)
   else if (kind === 'u') (data.ui[cells[0]] = data.ui[cells[0]] || []).push(cells[1]);
   else if (kind === 'f') data.facts.push(cells[0]);
   else if (kind === 'x') data.perk[cells[0]] = cells[1];
+  else if (kind === 'E') data.extra.push(cells[0]);
   else if (kind === 'n') (data.named[cells[0]] = data.named[cells[0]] || []).push(cells[1]);
   else if (kind === 'e') data.saga.push(line.slice(2).trim());
   else if (kind === 'C') data.rhymes.push(chant = { key: cells[0], em: cells[1], title: cells[2], kind: cells[3], more: (cells[4] || '').split(' ').filter(Boolean), lines: [] });
@@ -61,6 +62,7 @@ writeFileSync(join(root, GAME, 'data.js'), '// Built by tools/adventure/build.mj
 const clips = new Map();
 const add = (k, text, word) => { const key = k + clipId(text); if (!clips.has(key)) clips.set(key, { k, id: clipId(text), text, word }); };
 for (const [en] of [...data.praise, ...Object.values(data.streak)]) add('en', en, false);
+for (const en of data.extra) add('en', en, false);
 for (const sv of [...data.praiseSv, ...Object.values(data.inst).flat(), ...Object.values(data.ui).flat(), ...data.facts, ...data.saga, ...Object.values(data.named).flat(), ...Object.values(data.perk)]) add('sv', sv, false);
 for (const l of data.levels) {
   // A Swedish word is never said on its own, where the voice goes wrong most: it is said in a short sentence.
