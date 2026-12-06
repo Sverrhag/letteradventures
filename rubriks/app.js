@@ -32,9 +32,10 @@ const TXT = {
     trick: { T: 'Hörntrixet från höger', T2: 'Hörntrixet framifrån', RI: 'Mittentrixet åt höger', LI: 'Mittentrixet åt vänster', A: 'Plustrixet', S: 'Kanttrixet', N: 'Hörnbytet', M: 'Vridtrixet', M2: 'Vridtrixet baklänges' },
     title: 'Kubhjälpen', tagline: 'Lös din kub, ett steg i taget!', cont: '▶️ Fortsätt', paintBtn: '🎨 Måla min kub', other: '🌍 English',
     how: 'Så här gör du: måla hur din kub ser ut. Sedan visar kuben på skärmen en vridning i taget. Gör likadant på din kub!',
-    paintTtl: '🎨 Måla din kub', of: n => `${n} av 2`, holdPaint: (a, b) => `Håll din kub som på bilden: ${a} mitt uppåt och ${b} mitt mot dig.`,
-    paintHelp: 'Tryck på en färg. Tryck sedan på rutorna som har den färgen.', fixHelp: 'Ändra rutorna som inte ser ut som på din kub.',
-    centre: 'Mitten har redan rätt färg. Måla rutorna runt om!', back: '⬅️ Tillbaka', wipe: '🧽 Sudda', wipeSure: 'Sudda allt? Tryck igen', turnCube: 'Vänd kuben ➡️', done: '✅ Klar!',
+    paintTtl: '🎨 Måla din kub', of: n => `${n} av 2`, holdPaint: (a, b) => `Håll din kub så här: ${a} mitt uppåt och ${b} mitt mot dig.`, hold1: a => `Håll din kub med ${a} mitt uppåt. Vilken sida du vill får vara mot dig.`,
+    hold2: (a, b) => `Vänd på kuben: nu ska ${a} mitt vara neråt och ${b} mitt åt vänster.`, needFront: 'Måla först mittenrutan på sidan som är mot dig.',
+    paintHelp: 'Tryck på en färg. Tryck sedan på rutorna som har den färgen. Måla mittenrutorna också!', fixHelp: 'Ändra rutorna som inte ser ut som på din kub.',
+    centre: 'Den mitten är redan rätt. Måla de andra rutorna!', back: '⬅️ Tillbaka', wipe: '🧽 Sudda', wipeSure: 'Sudda allt? Tryck igen', turnCube: 'Vänd kuben ➡️', done: '✅ Klar!',
     sayTurn: 'Vänd kuben. Håll den som på bilden.', grey: 'Det finns grå rutor kvar. Måla dem också! Titta på båda sidorna.',
     tooMany: (o, u) => `Det är för många ${o} rutor och för få ${u}. Titta en gång till!`,
     wrong: 'Hmm, något stämmer inte. Titta noga på alla rutor en gång till! (Till en vuxen: om alla färger är rätt har en bit vridits eller satts fel i kuben.)',
@@ -67,9 +68,10 @@ const TXT = {
     trick: { T: 'The corner trick from the right', T2: 'The corner trick from the front', RI: 'The middle trick to the right', LI: 'The middle trick to the left', A: 'The plus trick', S: 'The edge trick', N: 'The corner swap', M: 'The twist trick', M2: 'The twist trick backwards' },
     title: 'Cube Helper', tagline: 'Solve your cube, one step at a time!', cont: '▶️ Keep going', paintBtn: '🎨 Paint my cube', other: '🌍 Svenska',
     how: 'How to play: paint what your cube looks like. Then the cube on the screen shows one turn at a time. Do the same on your cube!',
-    paintTtl: '🎨 Paint your cube', of: n => `${n} of 2`, holdPaint: (a, b) => `Hold your cube like in the picture: ${a} centre on top and ${b} centre facing you.`,
-    paintHelp: 'Tap a colour. Then tap the squares that have that colour.', fixHelp: 'Change the squares that do not look like your cube.',
-    centre: 'The centre already has the right colour. Paint the squares around it!', back: '⬅️ Back', wipe: '🧽 Wipe', wipeSure: 'Wipe it all? Tap again', turnCube: 'Turn the cube ➡️', done: '✅ Done!',
+    paintTtl: '🎨 Paint your cube', of: n => `${n} of 2`, holdPaint: (a, b) => `Hold your cube like this: ${a} centre on top and ${b} centre facing you.`, hold1: a => `Hold your cube with the ${a} centre on top. Any side you like can face you.`,
+    hold2: (a, b) => `Turn the cube over: now the ${a} centre goes down and the ${b} centre to the left.`, needFront: 'First paint the centre square of the side facing you.',
+    paintHelp: 'Tap a colour. Then tap the squares that have that colour. Paint the centre squares too!', fixHelp: 'Change the squares that do not look like your cube.',
+    centre: 'That centre is already right. Paint the other squares!', back: '⬅️ Back', wipe: '🧽 Wipe', wipeSure: 'Wipe it all? Tap again', turnCube: 'Turn the cube ➡️', done: '✅ Done!',
     sayTurn: 'Turn the cube. Hold it like in the picture.', grey: 'There are grey squares left. Paint them too! Look at both sides.',
     tooMany: (o, u) => `There are too many ${o} squares and too few ${u}. Look once more!`,
     wrong: 'Hmm, something is not right. Look closely at all the squares once more! (For a grown-up: if every colour is right, a piece has been twisted or put back wrong in the cube.)',
@@ -109,7 +111,7 @@ function cubeView(onTap) {
   });
   if (onTap) cube.addEventListener('click', e => { const b = e.target.closest('.st'); if (b) onTap(+b.dataset.i); });
   let raf = 0, timer = 0, end = null;
-  const draw = (s, lock) => st.forEach((d, i) => { d.className = 'st c' + (s[i] < 0 ? 'x' : s[i]) + (lock && i % 9 === 4 ? ' lock' : ''); });
+  const draw = (s, lock) => st.forEach((d, i) => { d.className = 'st c' + (s[i] < 0 ? 'x' : s[i]) + (lock && (lock === true ? i % 9 === 4 : lock.includes(i)) ? ' lock' : ''); });
   const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); if (end) { const f = end; end = null; f(false); } };
   function play(m, before, done) {
     stop(); draw(before);
@@ -142,7 +144,9 @@ function home() {
 }
 
 // ---- painting the cube. Three sides are seen at a time: first top, front and right, then the cube is held the other way round.
-const blank = () => C.fresh().map((c, i) => i % 9 === 4 ? c : -1);
+// Only the white centre is given: where the other colours sit differs from cube to cube, so the child paints those centres too.
+const blank = () => C.fresh().map((c, i) => i === 4 ? 0 : -1);
+const plain = s => s.replace(/<[^>]+>/g, '');
 function paint(init) {
   const fix = !!init, p = init ? init.slice() : (save.paint && save.paint.length === 54 ? save.paint : blank());
   const idx = p.map((_, i) => i), other = C.turn(C.turn(idx, 'x2'), "y'");
@@ -151,14 +155,16 @@ function paint(init) {
   app.innerHTML = `<div class="top"><button class="ic" id="bHome">🏠</button><h2>${t.paintTtl} <span id="pg"></span></h2><span class="ic" style="visibility:hidden"></span></div>
     <p class="say" id="hold"></p><div id="cv"></div><div class="pal" id="pal"></div><p class="msg" id="msg"></p>
     <div class="row"><button class="btn ghost" id="bPrev">${t.back}</button><button class="btn ghost" id="bWipe"></button><button class="btn big" id="bNext"></button></div>`;
-  const view = cubeView(i => { const src = v ? other[i] : i; if (src % 9 === 4) return tell(t.centre); p[src] = sel; beep(500 + sel * 60, .06); keep(); tell(''); draw(); });
+  const view = cubeView(i => { const src = v ? other[i] : i; if (fix ? src % 9 === 4 : src === 4) return tell(t.centre); p[src] = sel; beep(500 + sel * 60, .06); keep(); tell(''); draw(); });
   $('#cv').append(view.scene);
   const keep = () => { if (!fix) { save.paint = p; store(); } };
   const tell = s => { $('#msg').textContent = s; if (s) speak(s.split('(')[0]); };
+  // How to hold the cube, said with the colours of its own centres. f gives a colour its name.
+  const holdText = f => v ? t.hold2(f(p[4]), f(p[22])) : p[22] < 0 ? t.hold1(f(p[4])) : t.holdPaint(f(p[4]), f(p[22]));
   function draw() {
-    const s = v ? C.turn(C.turn(p, 'x2'), "y'") : p; view.draw(s, true);
+    const s = v ? C.turn(C.turn(p, 'x2'), "y'") : p; view.draw(s, fix ? true : v ? [] : [4]);
     $('#pg').textContent = t.of(v + 1);
-    $('#hold').innerHTML = `${t.holdPaint(tag(s[4]), tag(s[22]))} ${fix ? t.fixHelp : t.paintHelp}`;
+    $('#hold').innerHTML = `${holdText(tag)} ${fix ? t.fixHelp : t.paintHelp}`;
     $('#pal').innerHTML = t.name.map((n, c) => { const left = 9 - p.filter(x => x === c).length; return `<button class="c${c}${c === sel ? ' on' : ''}${left < 0 ? ' bad' : ''}" data-c="${c}" aria-label="${n}">${left > 0 ? left : left < 0 ? '!' : '✔'}</button>`; }).join('');
     $('#bPrev').style.visibility = v ? 'visible' : 'hidden';
     $('#bNext').textContent = v ? t.done : t.turnCube; $('#bNext').classList.toggle('go', !!v);
@@ -167,10 +173,10 @@ function paint(init) {
   $('#pal').onclick = e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.c; beep(500 + sel * 60, .06); draw(); } };
   $('#bHome').onclick = home;
   $('#bPrev').onclick = () => { v = 0; tell(''); draw(); };
-  $('#bWipe').onclick = () => { if (!wipe) { wipe = true; return draw(); } wipe = false; p.forEach((_, i) => { if (i % 9 !== 4) p[i] = -1; }); keep(); draw(); };
+  $('#bWipe').onclick = () => { if (!wipe) { wipe = true; return draw(); } wipe = false; p.forEach((_, i) => { if (fix ? i % 9 !== 4 : i !== 4) p[i] = -1; }); keep(); draw(); };
   $('#bNext').onclick = () => {
     wipe = false;
-    if (!v) { v = 1; beep(700, .1); draw(); return speak(t.sayTurn); }
+    if (!v) { if (p[22] < 0) return tell(t.needFront); v = 1; beep(700, .1); tell(''); draw(); return speak(holdText(c => t.name[c])); }
     if (p.includes(-1)) return tell(t.grey);
     const n = [0, 0, 0, 0, 0, 0]; p.forEach(c => { n[c]++; });
     const over = t.many.filter((_, c) => n[c] > 9), under = t.many.filter((_, c) => n[c] < 9);
@@ -180,7 +186,7 @@ function paint(init) {
     save.paint = null; if (!sol.length) { save.start = null; store(); return finished(); }
     save.start = p; save.i = 0; store(); solving(true);
   };
-  draw(); speak(fix ? t.sayFix : t.sayPaint);
+  draw(); speak(fix ? t.sayFix : holdText(c => t.name[c]) + ' ' + t.paintHelp);
 }
 
 // ---- solving, one turn at a time

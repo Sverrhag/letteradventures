@@ -53,6 +53,8 @@ function steps(start) {
   if (solved(s)) return out;
   const tick = () => { if (++guard > 300) throw new Error('loop'); };
   const C = f => s[f * 9 + 4];
+  // Not every cube has its colours in the same places: the last layer has the colour that sits opposite white on this cube.
+  const Y = s[(([U, R, F, D, L, B].find(f => C(f) === W) + 3) % 6) * 9 + 4];
   const push = (m, trick, ti, tn) => { s = turn(s, m); out.push(trick ? { m, stage, trick, ti, tn } : { m, stage }); };
   const run = (seq, name) => { const ms = seq.split(' '); ms.forEach((m, i) => push(m, name, i, ms.length)); };
   // Turns m as few times as makes ok true.
