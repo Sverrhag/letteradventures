@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Kubhjälpen visar steg för steg hur du löser din kub. Måla hur kuben ser ut och följ med.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<title>Kubhjälpen</title>
+<meta name="theme-color" content="#2b7fd9">
+<style>
+:root { --a:#2b7fd9; --a2:#1f5fa6; --ink:#20303a; --card:#fffdf7; --s:min(11.5vw, 8vh); }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { min-height:100%; margin:0; }
+body { font:clamp(15px, 1.5vmin + 8px, 24px)/1.35 "Segoe UI", Roboto, system-ui, sans-serif; color:var(--ink); background:linear-gradient(#bfe3ff, #fff3c4) fixed; user-select:none; -webkit-user-select:none; touch-action:manipulation; overscroll-behavior:none; }
+#app { min-height:100vh; min-height:100dvh; max-width:900px; margin:0 auto; display:flex; flex-direction:column; align-items:center; gap:.45em; padding:max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); text-align:center; }
+h1 { font-size:2.1em; margin:.5em 0 0; } h2 { font-size:1.25em; margin:0; } p { margin:0; }
+button { font:inherit; color:inherit; border:0; cursor:pointer; touch-action:manipulation; }
+.btn { background:var(--a); color:#fff; font-weight:700; border-radius:999px; padding:.65em 1.3em; box-shadow:0 .25em 0 var(--a2); transition:transform .08s; }
+.btn:active { transform:translateY(.2em); box-shadow:0 .05em 0 var(--a2); }
+.btn.big { font-size:1.3em; } .btn.ghost { background:#fff; color:var(--a2); box-shadow:0 .25em 0 #0002; } .btn:disabled { opacity:.35; } .btn.go { background:#2e9e4f; box-shadow:0 .25em 0 #1f7438; }
+.ic { background:#fff; border-radius:50%; width:2.4em; height:2.4em; font-size:1.1em; box-shadow:0 .15em 0 #0002; flex:none; }
+.lnk { background:#fff9; border-radius:999px; padding:.35em .9em; font-size:.85em; }
+.top { width:100%; display:flex; align-items:center; justify-content:space-between; gap:.5em; }
+.row { display:flex; gap:.6em; align-items:center; justify-content:center; flex-wrap:wrap; }
+.grow { flex:1; }
+.say { font-size:1.05em; max-width:34em; } .say.big { font-size:1.45em; font-weight:800; min-height:2.7em; display:flex; align-items:center; justify-content:center; gap:.4em; }
+.say.big .em { font-size:1.5em; }
+.hold, .trick, .msg { font-size:.85em; min-height:1.4em; } .msg { color:#b3261e; font-weight:700; max-width:34em; } .trick { color:#5a3ca8; font-weight:700; }
+.dot { display:inline-block; width:.6em; height:.6em; border-radius:50%; background:#0002; margin:0 .12em; } .dot.on { background:#5a3ca8; }
+.tag { display:inline-block; padding:0 .45em; border-radius:.4em; font-weight:800; background:var(--c); border:2px solid #0003; color:#20303a; }
+.chips { display:flex; gap:.25em; flex-wrap:wrap; justify-content:center; }
+.chip { width:1.9em; height:1.9em; line-height:1.9em; border-radius:50%; background:#fff8; font-weight:800; font-size:.9em; } .chip.now { background:var(--a); color:#fff; transform:scale(1.15); } .chip.ok { background:#2e9e4f; color:#fff; }
+.bar { width:min(100%, 26em); height:.5em; border-radius:99px; background:#fff8; overflow:hidden; } .bar i { display:block; height:100%; background:#2e9e4f; transition:width .3s; }
+/* the cube */
+.scene { width:calc(var(--s) * 4.7); height:calc(var(--s) * 4.9); position:relative; perspective:calc(var(--s) * 16); flex:none; }
+.cube { position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; transform:rotateX(-26deg) rotateY(-36deg); transition:transform .6s; }
+.cube.back { transform:rotateX(26deg) rotateY(144deg); }
+.cube.spin { animation:spin 14s linear infinite; } @keyframes spin { from { transform:rotateX(-26deg) rotateY(0deg); } to { transform:rotateX(-26deg) rotateY(-360deg); } }
+.st, .core { position:absolute; background:#151515; padding:0; border:0; }
+.st { width:var(--s); height:var(--s); left:calc(var(--s) / -2); top:calc(var(--s) / -2); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.st::after { content:''; position:absolute; inset:6%; border-radius:14%; background:var(--c); }
+.core { width:calc(var(--s) * 3); height:calc(var(--s) * 3); left:calc(var(--s) * -1.5); top:calc(var(--s) * -1.5); }
+.c0 { --c:#fff; } .c1 { --c:#e0352b; } .c2 { --c:#2fae4e; } .c3 { --c:#ffd92e; } .c4 { --c:#ff8a1e; } .c5 { --c:#2a6fdb; } .cx { --c:#aab3bb; }
+.st.lock::before { content:'●'; position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; color:#0005; font-size:calc(var(--s) * .3); }
+.paint { --s:min(13vw, 8.6vh); }
+.pal { display:flex; gap:.5em; flex-wrap:wrap; justify-content:center; }
+.pal button { width:3.1em; height:3.1em; border-radius:.7em; background:var(--c); border:3px solid #0004; font-weight:800; color:#20303a; }
+.pal button.on { outline:.3em solid var(--ink); transform:scale(1.12); } .pal button.bad { color:#b3261e; border-color:#b3261e; }
+/* cards over the game */
+.veil { position:fixed; inset:0; background:#0006; display:flex; align-items:center; justify-content:center; padding:16px; z-index:5; }
+.sheet { background:var(--card); border-radius:1.2em; padding:1.2em 1.3em; max-width:30em; display:flex; flex-direction:column; gap:.7em; align-items:center; box-shadow:0 .6em 2em #0005; animation:pop .3s; }
+.stars { font-size:1.2em; font-weight:800; color:#2e9e4f; } @keyframes pop { from { transform:scale(.7); opacity:0; } }
+.fall { position:fixed; top:-2em; font-size:1.8em; z-index:9; pointer-events:none; animation:fall linear forwards; } @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+.note { font-size:.75em; opacity:.75; max-width:34em; }
+@media (orientation:landscape) and (max-height:560px) { :root { --s:min(8vw, 9.5vh); } .paint { --s:min(8vw, 10vh); } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript>Spelet behöver JavaScript.</noscript>
+<script src="cube.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
