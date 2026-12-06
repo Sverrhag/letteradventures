@@ -75,6 +75,8 @@ const wear = h => { const w = S.set.wear, i = w.indexOf(h); if (i >= 0) w.splice
 // The rocket: what is packed has been bought, and fits. Things bought before there was a rocket are packed as far as there is room.
 S.slots = Math.max(3, Math.min(3 + SLOT.length, S.slots | 0)); S.pack = (Array.isArray(S.pack) ? S.pack : []).filter(h => S.own.includes(h)).slice(0, S.slots);
 if (!S.packed) { for (const x of SHOP2) if (S.own.includes(x[0]) && !S.pack.includes(x[0]) && S.pack.length < S.slots) S.pack.push(x[0]); S.packed = 1; }
+// Once: a place in the rocket that was bought before the purchase asked "are you sure?" gets its 600 coins back, and the place is kept.
+let gift = 0; if (!S.gift1) { if (S.slots > 3) { S.coins += 600; gift = 600; } S.gift1 = 1; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const lvl = () => S.lv || 1, shopDone = L => L.every(x => S.own.includes(x[0])), wait = ms => new Promise(r => setTimeout(r, ms));
 // A thing that has been bought, by what it does.
@@ -265,6 +267,7 @@ function map(view) {
   on('[data-li]', el => { const li = +el.dataset.li; if (!open(li)) { SFX.bad(); return; } go(li); });
   $('#bGo').onclick = () => allDone ? diploma() : go(nx);
   $('#bMini').onclick = mini; $('#bAlbum').onclick = album; $('#bSet').onclick = settings; $('#bShop').onclick = () => shop(true); $('#bRhyme').onclick = () => { SFX.pop(); rhymes(true); }; $('#bOz').onclick = () => { SFX.pop(); ozHub(true); };
+  if (gift) { const n = gift; gift = 0; save(); setTimeout(() => { SFX.fanfare(); rain(['🪙'], 24); const b = document.createElement('div'); b.className = 'zsay'; b.style.cssText = 'left:50%;top:45%;animation-duration:6s;font-size:1.4em'; b.textContent = `🎁 Du fick tillbaka ${n} mynt!`; document.body.append(b); setTimeout(() => b.remove(), 6000); }, 600); }
   if (touched && !mapTold) { mapTold = true; chain(() => Promise.race([nameLoading, new Promise(r => setTimeout(r, 1500))]).then(() => sayNamed('hi')), () => tell('map')); }
 }
 // How far it is left, as the voice last said it.
@@ -497,7 +500,9 @@ function shop(hello, tab) {
   const poor = (el, c) => { SFX.bad(); el.classList.add('no'); setTimeout(() => el.classList.remove('no'), 500); bubble(`Du behöver ${c - S.coins} mynt till!`, 2600); chain(() => tell('poor')); };
   on('[data-t]', el => { SFX.pop(); shop(false, +el.dataset.t); });
   on('[data-un]', el => { const h = el.dataset.un; if (!h) { SFX.bad(); bubble('Tryck på en köpt pryl för att packa den!', 2600); return; } S.pack = S.pack.filter(x => x !== h); save(); SFX.pop(); shop(false, tab); });
-  if ($('#bSlot')) $('#bSlot').onclick = () => { if (S.coins < slot) return poor($('#bSlot'), slot); S.coins -= slot; S.slots++; save(); shop(false, tab); SFX.fanfare(); rain(['🚀', '➕', '🪙'], 14); chain(() => tell('slot')); };
+  // A place costs much and its button is small: it is bought on the second press.
+  let sure = false;
+  if ($('#bSlot')) $('#bSlot').onclick = () => { if (S.coins < slot) return poor($('#bSlot'), slot); if (!sure) { sure = true; SFX.pop(); $('#bSlot').classList.add('sure'); $('#bSlot').querySelector('small').textContent = 'Köpa? Tryck igen'; bubble(`En plats till kostar ${slot} mynt. Tryck en gång till för att köpa!`, 4000); return; } S.coins -= slot; S.slots++; save(); shop(false, tab); SFX.fanfare(); rain(['🚀', '➕', '🪙'], 14); chain(() => tell('slot')); };
   on('[data-h]', el => { const h = el.dataset.h, item = ALLSHOP.find(x => x[0] === h), c = cost(item);
     if (S.own.includes(h)) {
       if (!tab) wear(h);
@@ -580,7 +585,8 @@ function adult() {
   const hard = Object.entries(S.stat).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, n]) => { const m = /^(\w)(\d+)\.(\d+)$/.exec(k), it = item({ t: m[1], li: +m[2], i: +m[3] }); return `<tr><td>${esc(it[0])}</td><td>${esc(it[1])}</td><td>${n}</td></tr>`; }).join('');
   $('#adult').innerHTML = `<div class="card" style="margin:1em auto;max-width:52em"><p><b>${Object.keys(S.done).length} av 50 nivåer klara</b> · ${stars()} stjärnor av 150 · nivå ${lvl()} · prylar: ${S.own.length} av ${ALLSHOP.length} · pausspel kvar: ${S.tix} · ramsor: ${Object.keys(S.rhyme).length} av ${D.rhymes.length} klara · djur i Australien: ${Object.keys(S.oz).length} av ${D.oz.length} stavade</p>
     <table><tr><th>Svårast just nu</th><th></th><th>Fel</th></tr>${hard || '<tr><td colspan="3">Inga fel sparade.</td></tr>'}</table>
-    <p class="pick" style="justify-content:center"><button id="aNext">Lås upp nästa nivå</button><button id="aReset">Nollställ allt (tryck två gånger)</button></p></div>`;
+    <p class="pick" style="justify-content:center"><button id="aNext">Lås upp nästa nivå</button><button id="aCoin">Ge 100 mynt (har ${S.coins})</button><button id="aReset">Nollställ allt (tryck två gånger)</button></p></div>`;
+  $('#aCoin').onclick = () => { S.coins += 100; save(); adult(); };
   $('#aNext').onclick = () => { const n = nextLevel(); if (!S.done[n]) { S.done[n] = 1; if (S.run && S.run.li === n) S.run = null; save(); } adult(); };
   let armed = false; $('#aReset').onclick = ev => { if (!armed) { armed = true; ev.target.textContent = 'Säker? Tryck igen för att radera allt'; return; } const name = S.name; S = structuredClone(DEF); S.name = name; save(); map(); };
 }
