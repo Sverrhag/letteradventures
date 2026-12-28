@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Kubhjälpen visar steg för steg hur du löser din kub. Måla hur kuben ser ut och följ med.">
+<meta name="description" content="Kubhjälpen lär dig lösa kuben: bitarna, vridningarna, planen i sju steg och alla trix.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
@@ -15,7 +15,7 @@
 html, body { min-height:100%; margin:0; }
 body { font:clamp(15px, 1.5vmin + 8px, 24px)/1.35 "Segoe UI", Roboto, system-ui, sans-serif; color:var(--ink); background:linear-gradient(#bfe3ff, #fff3c4) fixed; user-select:none; -webkit-user-select:none; touch-action:manipulation; overscroll-behavior:none; }
 #app { min-height:100vh; min-height:100dvh; max-width:900px; margin:0 auto; display:flex; flex-direction:column; align-items:center; gap:.45em; padding:max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); text-align:center; }
-h1 { font-size:2.1em; margin:.5em 0 0; } h2 { font-size:1.25em; margin:0; } p { margin:0; }
+h1 { font-size:1.9em; margin:.1em 0 0; } h2 { font-size:1.25em; margin:0; } p { margin:0; }
 button { font:inherit; color:inherit; border:0; cursor:pointer; touch-action:manipulation; }
 .btn { background:var(--a); color:#fff; font-weight:700; border-radius:999px; padding:.65em 1.3em; box-shadow:0 .25em 0 var(--a2); transition:transform .08s; }
 .btn:active { transform:translateY(.2em); box-shadow:0 .05em 0 var(--a2); }
@@ -26,7 +26,7 @@ button { font:inherit; color:inherit; border:0; cursor:pointer; touch-action:man
 .row { display:flex; gap:.6em; align-items:center; justify-content:center; flex-wrap:wrap; }
 .grow { flex:1; }
 .say { font-size:1.05em; max-width:34em; } .say.big { font-size:1.45em; font-weight:800; min-height:2.7em; display:flex; align-items:center; justify-content:center; gap:.4em; }
-.say.big .em { font-size:1.5em; }
+.say.big .em { font-size:1.5em; white-space:nowrap; }
 .hold, .trick, .msg { font-size:.85em; min-height:1.4em; } .msg { color:#b3261e; font-weight:700; max-width:34em; } .trick { color:#5a3ca8; font-weight:700; }
 .dot { display:inline-block; width:.6em; height:.6em; border-radius:50%; background:#0002; margin:0 .12em; } .dot.on { background:#5a3ca8; }
 .tag { display:inline-block; padding:0 .45em; border-radius:.4em; font-weight:800; background:var(--c); border:2px solid #0003; color:#20303a; }
@@ -54,13 +54,33 @@ button { font:inherit; color:inherit; border:0; cursor:pointer; touch-action:man
 .stars { font-size:1.2em; font-weight:800; color:#2e9e4f; } @keyframes pop { from { transform:scale(.7); opacity:0; } }
 .fall { position:fixed; top:-2em; font-size:1.8em; z-index:9; pointer-events:none; animation:fall linear forwards; } @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
 .note { font-size:.75em; opacity:.75; max-width:34em; }
+/* the school: the menu, the two columns of a lesson, the thought, the letters of a trick */
+.menu { display:grid; grid-template-columns:repeat(auto-fit, minmax(13em, 1fr)); gap:.6em; width:100%; }
+.card { background:var(--card); border-radius:1em; padding:.7em .8em; box-shadow:0 .2em 0 #0002; display:grid; grid-template-columns:auto 1fr; column-gap:.6em; row-gap:.15em; text-align:left; align-items:center; }
+.card:active { transform:translateY(.15em); box-shadow:0 .05em 0 #0002; }
+.card .em { font-size:1.8em; grid-row:span 2; } .card b, .card small, .card .seq { grid-column:2; } .card small { opacity:.75; font-size:.78em; }
+.tick { color:#2e9e4f; font-style:normal; }
+.homecols { display:flex; flex-wrap:wrap; gap:1em; align-items:center; justify-content:center; width:100%; } .homecols .menu { flex:1; min-width:min(100%, 20em); }
+.cols { display:flex; flex-direction:column; align-items:center; gap:.5em; width:100%; }
+.colL, .colR { display:flex; flex-direction:column; align-items:center; gap:.45em; } .colR { width:100%; max-width:32em; }
+.why { background:var(--card); border-radius:1em; padding:.6em .9em; text-align:left; font-size:.92em; width:100%; max-width:36em; box-shadow:0 .15em 0 #0002; }
+.why p { margin:.3em 0; } .why #why { min-height:4.2em; } .tips p { margin:.6em 0; }
+.seq { display:inline-flex; flex-wrap:wrap; gap:.2em; justify-content:center; } .seq.big { font-size:1.3em; }
+.let { display:inline-block; min-width:1.6em; padding:0 .25em; border-radius:.35em; background:#fff; border:2px solid #0002; font-weight:800; text-align:center; font-family:Consolas, Menlo, monospace; }
+.let.on { background:#5a3ca8; color:#fff; border-color:#5a3ca8; transform:scale(1.15); } .let.was { opacity:.45; } .let:empty { display:none; }
+.rhyme { font-size:.95em; } .rhyme .on { font-weight:800; color:#5a3ca8; }
+.padgrid { display:grid; grid-template-columns:repeat(4, 1fr); gap:.4em; width:100%; }
+.mv { background:#fff; border-radius:.7em; padding:.5em .5em; box-shadow:0 .2em 0 #0002; font-size:1.05em; } .mv:active { transform:translateY(.15em); }
+.st.hl::after { animation:hl .6s ease-in-out infinite alternate; } @keyframes hl { from { filter:brightness(.5); box-shadow:0 0 0 calc(var(--s) * .08) #000 inset; } to { filter:brightness(1.15); box-shadow:0 0 0 calc(var(--s) * .08) #fff inset; } }
+.cardthink { text-align:left; font-size:.9em; } .sheet { max-height:92vh; overflow:auto; }
+@media (orientation:landscape) and (min-width:760px) { .cols { flex-direction:row; align-items:flex-start; justify-content:center; gap:1.2em; } .colR { flex:1; } .walk { --s:min(8.5vw, 10.5vh); } }
 @media (orientation:landscape) and (max-height:560px) { :root { --s:min(8vw, 9.5vh); } .paint { --s:min(8vw, 10vh); } }
 </style>
 </head>
 <body>
 <main id="app"></main>
 <noscript>Spelet behöver JavaScript.</noscript>
-<script src="cube.js?v=2"></script>
-<script src="app.js?v=4"></script>
+<script src="cube.js?v=3"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

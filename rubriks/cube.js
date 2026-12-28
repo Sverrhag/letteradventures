@@ -3,7 +3,7 @@
 // Colours: 0 white, 1 red, 2 green, 3 yellow, 4 orange, 5 blue.
 (function (root) {
 'use strict';
-const U = 0, R = 1, F = 2, D = 3, L = 4, B = 5, FACES = 'URFDLB', W = 0, Y = 3;
+const U = 0, R = 1, F = 2, D = 3, L = 4, B = 5, FACES = 'URFDLB', W = 0;
 const NORMAL = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0], [-1, 0, 0], [0, 0, -1]];
 // Where each sticker sits: x to the right, y up, z towards the one who holds the cube.
 function geo(i) {
@@ -42,126 +42,144 @@ const P = {};
 const fresh = () => Array.from({ length: 54 }, (_, i) => (i / 9) | 0);
 const solved = t => { for (let i = 0; i < 54; i++) if (t[i] !== t[((i / 9) | 0) * 9 + 4]) return false; return true; };
 const SUF = ['', '', '2', "'"];
+// The tricks: the sequences of turns that are learnt by heart.
+const TRICKS = { T: "R U R' U'", T2: "F' U' F U", RI: "U R U' R' U' F' U F", LI: "U' L' U L U F U' F'", A: "F R U R' U' F'", S: "R U R' U R U2 R' U", N: "U R U' L' U R' U' L", M: "R' D' R D R' D' R D", M2: "D' R' D R D' R' D R" };
+const inverse = seq => seq.split(' ').reverse().map(m => m[1] === '2' ? m : m[1] === "'" ? m[0] : m + "'").join(' ');
+const apply = (s, seq) => { for (const m of seq.split(' ')) if (m) s = turn(s, m); return s; };
 
 // The steps that solve the cube, or null if no cube can look like this.
-// Each step: m the turn, stage 1 to 7, and for a turn inside a named trick its name, place and length.
+// Each step: m the turn, stage 1 to 7, for a turn inside a trick its name, place and length,
+// and on the first turn after a decision why: the thoughts behind it, each {k: which thought, ...what it is about,
+// hl: the stickers of the piece it is about}.
 function solve(start) {
   try { return steps(start); } catch (e) { return null; }
 }
 function steps(start) {
-  let s = start.slice(), stage = 1, guard = 0; const out = [];
+  let s = start.slice(), stage = 1, guard = 0, pend = []; const out = [];
   if (solved(s)) return out;
   const tick = () => { if (++guard > 300) throw new Error('loop'); };
   const C = f => s[f * 9 + 4];
   // Not every cube has its colours in the same places: the last layer has the colour that sits opposite white on this cube.
   const Y = s[(([U, R, F, D, L, B].find(f => C(f) === W) + 3) % 6) * 9 + 4];
-  const push = (m, trick, ti, tn) => { s = turn(s, m); out.push(trick ? { m, stage, trick, ti, tn } : { m, stage }); };
-  const run = (seq, name) => { const ms = seq.split(' '); ms.forEach((m, i) => push(m, name, i, ms.length)); };
-  // Turns m as few times as makes ok true.
-  const until = (m, ok) => { let t = s; for (let k = 0; k < 4; k++) { if (ok(t)) { if (k) push(m + SUF[k]); return; } t = turn(t, m); } throw new Error('stuck'); };
+  const note = (k, o) => { pend.push(Object.assign({ k }, o)); };
+  const push = (m, trick, ti, tn) => { const st = trick ? { m, stage, trick, ti, tn } : { m, stage }; if (pend.length) { st.why = pend; pend = []; } s = turn(s, m); out.push(st); };
+  const run = name => { const ms = TRICKS[name].split(' '); ms.forEach((m, i) => push(m, name, i, ms.length)); };
+  // Turns m as few times as makes ok true. The thought is only had if a turn is needed.
+  const until = (m, ok, k, o) => { let t = s; for (let n = 0; n < 4; n++) { if (ok(t)) { if (n) { if (k) note(k, o); push(m + SUF[n]); } return; } t = turn(t, m); } throw new Error('stuck'); };
   const okP = (t, n) => P[n].every((i, j) => t[i] === t[fi(n[j]) * 9 + 4]);
   const UE = ['UF', 'UR', 'UB', 'UL'], ME = ['FR', 'FL', 'BR', 'BL'], UC = ['UFR', 'URB', 'UBL', 'ULF'], DC = ['DFR', 'DRB', 'DBL', 'DLF'];
 
-  // 1. The white cross, made on top by the shortest way there is.
+  // 1. The white cross on top, one edge at a time: each by the shortest way that leaves the finished edges where they are.
   const wf = [U, R, F, D, L, B].find(f => C(f) === W);
   const below = ['DF', 'DR', 'DB', 'DL'].every(n => okP(s, n));
   if (!(wf === D && below)) {
-    const tip = { [F]: 'x', [B]: "x'", [R]: "z'", [L]: 'z', [D]: 'x2' }[wf]; if (tip) push(tip);
+    const tip = { [F]: 'x', [B]: "x'", [R]: "z'", [L]: 'z', [D]: 'x2' }[wf]; if (tip) { note('tip'); push(tip); }
     const E = UE.concat(['DF', 'DR', 'DB', 'DL'], ME).map(n => P[n]);
-    const from = [], goal = [];
-    for (const side of [F, R, B, L]) {
-      const col = C(side), e = E.filter(e => (s[e[0]] === W && s[e[1]] === col) || (s[e[1]] === W && s[e[0]] === col));
-      if (e.length !== 1) throw new Error('edge');
-      from.push(s[e[0][0]] === W ? e[0][0] : e[0][1]); goal.push(P['U' + FACES[side]][0]);
-    }
     const MOVES = []; for (const f of FACES) for (const x of ['', '2', "'"]) MOVES.push(f + x);
-    const k = a => ((a[0] * 54 + a[1]) * 54 + a[2]) * 54 + a[3];
-    const g = k(goal), seen = new Map([[k(from), null]]); let q = [from];
-    while (!seen.has(g)) {
-      const nq = []; if (!q.length) throw new Error('cross');
-      for (const a of q) for (const m of MOVES) { const to = TO[m], b = [to[a[0]], to[a[1]], to[a[2]], to[a[3]]], kb = k(b); if (!seen.has(kb)) { seen.set(kb, [a, m]); nq.push(b); } }
-      q = nq;
+    // Where the white sticker of the edge with this other colour is, and its whole piece.
+    const find = col => { const e = E.filter(e => (s[e[0]] === W && s[e[1]] === col) || (s[e[1]] === W && s[e[0]] === col)); if (e.length !== 1) throw new Error('edge'); return { at: s[e[0][0]] === W ? e[0][0] : e[0][1], hl: e[0] }; };
+    const way = cols => {
+      const from = cols.map(c => find(c).at), goal = cols.map(c => P['U' + FACES[[F, R, B, L].find(f => C(f) === c)]][0]);
+      const g = goal.join(), seen = new Map([[from.join(), null]]); let q = [from];
+      while (!seen.has(g)) {
+        const nq = []; if (!q.length) throw new Error('cross');
+        for (const a of q) for (const m of MOVES) { const to = TO[m], b = a.map(i => to[i]), kb = b.join(); if (!seen.has(kb)) { seen.set(kb, [a, m]); nq.push(b); } }
+        q = nq;
+      }
+      const path = []; for (let a = goal; seen.get(a.join()); ) { const [pa, m] = seen.get(a.join()); path.unshift(m); a = pa; }
+      return path;
+    };
+    const done = [], left = [F, R, B, L].map(f => C(f));
+    while (left.length) { tick();
+      let best = null, col = 0;
+      for (const c of left) { const p = way(done.concat([c])); if (!best || p.length < best.length) { best = p; col = c; } }
+      left.splice(left.indexOf(col), 1); done.push(col);
+      if (!best.length) continue;
+      note('c1', { a: col, hl: find(col).hl });
+      // A child cannot see the back: the cube is turned so that a turn of the back becomes a turn of the right side.
+      const map = { U: 'U', D: 'D', F: 'F', R: 'R', B: 'B', L: 'L' }, after = { F: 'L', R: 'F', B: 'R', L: 'B', U: 'U', D: 'D' };
+      for (const m of best) { let h = map[m[0]]; if (h === 'B') { note('cy'); push('y'); for (const f in map) map[f] = after[map[f]]; h = 'R'; } push(h + m.slice(1)); }
     }
-    const path = []; for (let a = goal; seen.get(k(a)); ) { const [pa, m] = seen.get(k(a)); path.unshift(m); a = pa; }
-    // A child cannot see the back: the cube is turned so that a turn of the back becomes a turn of the right side.
-    const map = { U: 'U', D: 'D', F: 'F', R: 'R', B: 'B', L: 'L' }, after = { F: 'L', R: 'F', B: 'R', L: 'B', U: 'U', D: 'D' };
-    for (const m of path) { let h = map[m[0]]; if (h === 'B') { push('y'); for (const f in map) map[f] = after[map[f]]; h = 'R'; } push(h + m.slice(1)); }
-    stage = 2; push('x2');
+    stage = 2; note('flip', { hl: [] }); push('x2');
   }
 
   // 2. The white corners, now at the bottom.
-  stage = 2;
-  const T = "R U R' U'", T2 = "F' U' F U";
-  const many = (t, seq, k) => { for (let j = 0; j < k; j++) for (const m of seq.split(' ')) t = turn(t, m); return t; };
+  stage = 2; pend = pend.filter(n => n.k === 'flip');
+  const many = (t, name, k) => { for (let j = 0; j < k; j++) t = apply(t, TRICKS[name]); return t; };
   while (!DC.every(n => okP(s, n))) { tick();
     const n = UC.find(n => P[n].some(i => s[i] === W));
     if (n) {
       const cols = P[n].map(i => s[i]).filter(c => c !== W); if (cols.length !== 2) throw new Error('corner');
-      until('y', t => cols.includes(t[F * 9 + 4]) && cols.includes(t[R * 9 + 4]));
-      until('U', t => { const c = P.UFR.map(i => t[i]); return c.includes(W) && cols.every(x => c.includes(x)); });
+      note('c2find', { a: cols[0], b: cols[1], hl: P[n] });
+      until('y', t => cols.includes(t[F * 9 + 4]) && cols.includes(t[R * 9 + 4]), 'c2y', { a: cols[0], b: cols[1] });
+      until('U', t => { const c = P.UFR.map(i => t[i]); return c.includes(W) && cols.every(x => c.includes(x)); }, 'c2u');
       // The trick from the right or the one from the front, whichever needs fewer rounds.
-      let done = false;
-      for (let k = 1; k < 6 && !done; k++) for (const [seq, name] of [[T, 'T'], [T2, 'T2']]) if (okP(many(s, seq, k), 'DFR')) { for (let j = 0; j < k; j++) run(seq, name); done = true; break; }
-      if (!done) throw new Error('corner');
-    } else { until('y', t => !okP(t, 'DFR')); run(T, 'T'); }
+      let did = false;
+      for (let k = 1; k < 6 && !did; k++) for (const name of ['T', 'T2']) if (okP(many(s, name, k), 'DFR')) { note('c2trick', { dir: P.UFR.findIndex(i => s[i] === W), trick: name, n: k }); for (let j = 0; j < k; j++) run(name); did = true; break; }
+      if (!did) throw new Error('corner');
+    } else { note('c2none'); until('y', t => !okP(t, 'DFR'), 'c2turn'); note('c2kick', { hl: P.DFR }); run('T'); }
   }
 
   // 3. The edges of the middle layer.
-  stage = 3;
-  const RI = "U R U' R' U' F' U F", LI = "U' L' U L U F U' F'";
+  stage = 3; pend = [];
   while (!ME.every(n => okP(s, n))) { tick();
     const n = UE.find(n => P[n].every(i => s[i] !== Y));
     if (n) {
       const c2 = s[P[n][0]], c1 = s[P[n][1]];
-      until('y', t => t[F * 9 + 4] === c1);
-      until('U', t => t[P.UF[0]] === c2 && t[P.UF[1]] === c1);
-      if (C(R) === c2) run(RI, 'RI'); else run(LI, 'LI');
-    } else { until('y', t => !okP(t, 'FR')); run(RI, 'RI'); }
+      note('c3find', { a: c1, b: c2, y: Y, hl: P[n] });
+      until('y', t => t[F * 9 + 4] === c1, 'c3y', { a: c1 });
+      until('U', t => t[P.UF[0]] === c2 && t[P.UF[1]] === c1, 'c3u', { a: c1 });
+      if (C(R) === c2) { note('c3r', { b: c2 }); run('RI'); } else { note('c3l', { b: c2 }); run('LI'); }
+    } else { note('c3none', { y: Y }); until('y', t => !okP(t, 'FR'), 'c3turn'); note('c3kick', { hl: P.FR }); run('RI'); }
   }
 
-  // 4. The yellow cross.
-  stage = 4;
-  const A = "F R U R' U' F'", up = (t, n) => t[P[n][0]] === Y;
+  // 4. The cross of the last colour.
+  stage = 4; pend = [];
+  const up = (t, n) => t[P[n][0]] === Y;
   for (;;) { tick();
-    const [f, r, b, l] = UE.map(n => up(s, n)), cnt = f + r + b + l; if (cnt === 4) break;
-    if (cnt === 2) { if ((f && b) || (l && r)) until('U', t => up(t, 'UL') && up(t, 'UR')); else until('U', t => up(t, 'UB') && up(t, 'UL')); }
-    else if (cnt !== 0) throw new Error('flip');
-    run(A, 'A');
+    const ups = UE.filter(n => up(s, n)), cnt = ups.length; if (cnt === 4) break;
+    const hl = ups.map(n => P[n][0]).concat([4]);
+    if (cnt === 2) {
+      if ((up(s, 'UF') && up(s, 'UB')) || (up(s, 'UL') && up(s, 'UR'))) { note('c4line', { y: Y, hl }); until('U', t => up(t, 'UL') && up(t, 'UR'), 'c4lineU'); }
+      else { note('c4L', { y: Y, hl }); until('U', t => up(t, 'UB') && up(t, 'UL'), 'c4LU'); }
+    } else if (cnt !== 0) throw new Error('flip'); else note('c4dot', { y: Y, hl });
+    note('c4go'); run('A');
   }
 
-  // 5. The yellow edges to their sides.
-  stage = 5;
-  const S = "R U R' U R U2 R' U", fit = (t, n) => t[P[n][1]] === t[fi(n[1]) * 9 + 4];
+  // 5. The edges of the last layer to their sides.
+  stage = 5; pend = [];
+  const fit = (t, n) => t[P[n][1]] === t[fi(n[1]) * 9 + 4];
   for (;;) { tick();
     let best = 0, bc = -1, t = s;
     for (let k = 0; k < 4; k++) { const c = UE.filter(n => fit(t, n)).length; if (c > bc) { bc = c; best = k; } t = turn(t, 'U'); }
-    if (best) push('U' + SUF[best]); if (bc === 4) break; if (bc !== 2) throw new Error('edges');
+    if (best) { note('c5look', { n: bc, hl: [] }); push('U' + SUF[best]); } if (bc === 4) break; if (bc !== 2) throw new Error('edges');
+    const hl = [].concat(...UE.filter(n => fit(s, n)).map(n => P[n]));
     const opposite = (fit(s, 'UF') && fit(s, 'UB')) || (fit(s, 'UL') && fit(s, 'UR'));
-    if (!opposite) until('y', t => fit(t, 'UB') && fit(t, 'UR'));
-    run(S, 'S');
+    if (opposite) note('c5opp', { hl }); else { note('c5adj', { hl }); until('y', t => fit(t, 'UB') && fit(t, 'UR'), 'c5y'); }
+    note('c5go'); run('S');
   }
 
-  // 6. The yellow corners to their places.
-  stage = 6;
-  const N = "U R U' L' U R' U' L";
+  // 6. The corners of the last layer to their places.
+  stage = 6; pend = [];
   const home = (t, n) => P[n].map(i => t[i]).sort().join() === [...n].map(ch => t[fi(ch) * 9 + 4]).sort().join();
   for (;;) { tick();
-    const k = UC.filter(n => home(s, n)).length; if (k === 4) break;
-    if (k === 1) until('y', t => home(t, 'UFR')); else if (k !== 0) throw new Error('swap');
-    run(N, 'N');
+    const at = UC.filter(n => home(s, n)), k = at.length; if (k === 4) break;
+    if (k === 1) { note('c6one', { hl: P[at[0]] }); until('y', t => home(t, 'UFR'), 'c6y'); } else if (k !== 0) throw new Error('swap'); else note('c6none', { hl: [] });
+    note('c6go'); run('N');
   }
 
-  // 7. The yellow corners turned the right way. The layers below look broken until the last corner is done.
-  stage = 7;
-  const M = "R' D' R D R' D' R D", M2 = "D' R' D R D' R' D R";
+  // 7. The corners of the last layer turned the right way. The layers below look broken until the last corner is done.
+  stage = 7; pend = [];
+  let first = true;
   while (UC.some(n => s[P[n][0]] !== Y)) { tick();
-    until('U', t => t[P.UFR[0]] !== Y);
-    if (many(s, M, 1)[P.UFR[0]] === Y) run(M, 'M'); else if (many(s, M2, 1)[P.UFR[0]] === Y) run(M2, 'M2'); else throw new Error('twist');
+    until('U', t => t[P.UFR[0]] !== Y, first ? 'c7first' : 'c7next', { y: Y, hl: [] });
+    const name = many(s, 'M', 1)[P.UFR[0]] === Y ? 'M' : many(s, 'M2', 1)[P.UFR[0]] === Y ? 'M2' : null; if (!name) throw new Error('twist');
+    note('c7twist', { y: Y, trick: name, hl: P.UFR }); run(name); first = false;
   }
-  until('U', solved);
+  until('U', solved, 'c7last', { hl: [] });
   return out;
 }
 
-const api = { turn, solve, solved, fresh, TO, GEO, BASE, P, FACES };
+const api = { turn, solve, solved, fresh, apply, inverse, TRICKS, TO, GEO, BASE, P, FACES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Cube = api;
 })(typeof self !== 'undefined' ? self : this);
