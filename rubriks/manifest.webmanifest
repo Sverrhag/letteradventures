@@ -1,7 +1,7 @@
 {
   "name": "Kubhjälpen",
   "short_name": "Kubhjälpen",
-  "id": "./",
+  "id": "/rubriks/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
