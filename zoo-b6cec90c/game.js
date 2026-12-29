@@ -96,6 +96,25 @@ const TAUGHT = new Map(), CAPS = new Set();
 D.levels.forEach((l, li) => l.words.forEach(([en]) => en.split(' ').forEach(t => { if (!TAUGHT.has(t)) TAUGHT.set(t, li); if (/^[A-Z]/.test(t)) CAPS.add(t); })));
 const toks = en => en.replace(/[.,!?]/g, '').split(' ').map(t => CAPS.has(t) ? t : t.toLowerCase());
 
+// A Swedish sentence can often be said in more than one way in English. What means the same is right too:
+// [when the Swedish says this, this English word, counts as this one].
+const SAME = [[/\blite[nt]/, /\bsmall\b/g, 'little'], [/snäll/, /\bkind\b/g, 'nice'], [/rolig/, /\bfunny\b/g, 'fun'], [/måste/, /\bneed to\b/g, 'have to'], [/\bklar\b/, /\bready\b/g, 'finished'], [/kompis/, /\bmate\b/g, 'friend'],
+  [/på (bondgården|stranden)/, /\bon the (farm|beach)\b/g, 'at the $1'], [/i skolan/, /\bin school\b/g, 'at school'], [/\bska\b/, /\b(i(?= am)|(?:he|she|it)(?= is)|(?:we|you|they)(?= are)) (?:am|is|are) going to (?!the\b|school\b)/g, '$1 will ']];
+const LONG = [[/\b(it|where|what|that|who)'s\b/g, '$1 is'], [/\bdon't\b/g, 'do not'], [/\bcan't\b/g, 'can not'], [/\bi'm\b/g, 'i am'], [/\byou're\b/g, 'you are']];
+// Two words of one lesson can share a translation: kind is "snäll", nice is "snäll/trevlig".
+const parts = sv => sv.toLowerCase().split('/').map(x => x.trim()), shares = (a, b) => parts(a).some(x => parts(b).includes(x));
+const covers = (a, b) => parts(a).every(x => parts(b).includes(x)) || parts(b).every(x => parts(a).includes(x));
+// When it happens may be said first or last: "Today I want to swim", "I want to swim today".
+const WHEN = /^(today|yesterday|tomorrow|now|sometimes|soon|every day|after school|before i eat|in the morning|at night|at recess|on (?:mon|tues|wednes|thurs|fri|satur|sun)day) ((?:i|you|he|she|it|we|they|the|my|your|his|her|our|their)\b.*)$/;
+const plain = (t, sv) => { sv = sv.toLowerCase(); t = t.toLowerCase();
+  for (const [a, b] of LONG) t = t.replace(a, b);
+  for (const [w, a, b] of SAME) if (w.test(sv)) t = t.replace(a, b);
+  return t.replace(/^please (.+)$/, '$1 please').replace(WHEN, '$2 $1'); };
+function sameMeaning(said, en, sv) {
+  const want = plain(en, sv), one = /\b(en|ett)\b/i.test(sv), is = t => plain(t, sv) === want;
+  return is(said) || one && (is(said.replace(/\bone\b/gi, 'a')) || is(said.replace(/\bone\b/gi, 'an')) || plain(said, sv) === want.replace(/\bone\b/g, 'a'));
+}
+
 // ---- Sound ----
 const au = new Audio(); let ctx;
 function say(v, text) {
@@ -334,7 +353,7 @@ function play() {
   const coin = n => { n *= perk('brain') ? 2 : 1; S.coins += n; const c = $('#cn'); c.textContent = '🪙 ' + S.coins; c.insertAdjacentHTML('beforeend', `<span class="plus">+${n}</span>`); };
   const svWord = () => S.set.sv ? say('s', `Ordet är ${svSaid(sv)}.`) : Promise.resolve();
   // After an answer: the right answer is shown and said; a wrong one brings the question back twice in this stage.
-  function answered(ok, said) {
+  function answered(ok, said, also) {   // also: what the player built, when it is right but not the sentence of the lesson
     const key = statKey(st);
     if (ok) {
       R.ok++; R.row = (R.row || 0) + 1; SFX[S.set.snd](); $('#pet').classList.add('hop'); $('#rn').classList.add(pick(['loop', 'hop', 'loop'])); coin(R.row >= 5 ? 2 : 1); if (boss) { $('.goal').classList.add('hit'); SFX.boing(); }
@@ -345,7 +364,7 @@ function play() {
       const named = !row && hasName() && Math.random() < .45 ? pick(D.named.good) : null; if (named) pr = [withName(named), ''];
       const cheer = () => named ? sayNamed('good', named) : svp ? say('s', svp) : sayEn(pr[0]);
       if (row && S.set.silly) rain(['⭐', '🔥', '🎉'], 12);
-      stage.insertAdjacentHTML('beforeend', `<div class="fb ok"><span class="ic">✔</span><span><span class="h">${row ? '🔥 ' : ''}${esc(pr[0])}${pr[1] ? ` <i>· ${esc(pr[1])}</i>` : ''}</span><b>${esc(en)}</b><small>= ${esc(sv)}</small></span></div>`); stage.lastElementChild.scrollIntoView({ block: 'nearest' });
+      stage.insertAdjacentHTML('beforeend', `<div class="fb ok"><span class="ic">✔</span><span><span class="h">${row ? '🔥 ' : ''}${esc(pr[0])}${pr[1] ? ` <i>· ${esc(pr[1])}</i>` : ''}</span>${also ? `<b>${esc(also)}</b><small>Rätt! Man kan också säga:</small>` : ''}<b>${esc(en)}</b><small>= ${esc(sv)}</small></span></div>`); stage.lastElementChild.scrollIntoView({ block: 'nearest' });
       if (S.set.silly) { if (Math.random() < .25) bubble(pick(space() ? SILLY2 : SILLY), 2600); if (R.ok % 8 === 0) pick([parade, () => rain(['🍌', '⭐', '🦘', '🐸']), critter, petTrick])(); }
       let gone = false; const go = () => { if (!gone) { gone = true; next(); } };
       act.innerHTML = `<button class="btn big" id="bN">Fortsätt ➜</button>`; $('#bN').onclick = go;
@@ -369,7 +388,7 @@ function play() {
     on('.pr', el => { const c = cards[+el.dataset.i]; if (el.classList.contains('gone')) return;
       if (!sel || sel === el || cards[+sel.dataset.i].en === c.en) { if (sel) sel.classList.remove('sel'); sel = el; el.classList.add('sel'); SFX.pop(); if (c.en) chain(() => sayEn(c.t)); return; }
       const a = sel, o = cards[+a.dataset.i]; sel = null; a.classList.remove('sel');
-      if (o.n === c.n) { [a, el].forEach(x => x.classList.add('gone')); SFX[S.set.snd](); chain(() => sayEn(ws[c.n][0])); coin(1);
+      if (o.n === c.n || covers(ws[o.n][1], ws[c.n][1])) { [a, el].forEach(x => x.classList.add('gone')); SFX[S.set.snd](); chain(() => sayEn(c.en ? c.t : o.t)); coin(1);
         if (!--left) { R.ok++; $('#pet').classList.add('hop'); $('#rn').classList.add('loop'); stage.insertAdjacentHTML('beforeend', `<div class="fb ok"><span class="ic">✔</span><span><span class="h">Alla par hittade!</span><b>${ws.map(w => esc(w[0])).join(' · ')}</b></span></div>`);
           act.innerHTML = `<button class="btn big" id="bN">Fortsätt ➜</button>`; $('#bN').onclick = next; if (S.set.silly) rain(['⭐', '🪙'], 10); }
       } else { [a, el].forEach(x => { x.classList.add('no'); setTimeout(() => x.classList.remove('no'), 500); }); SFX.bad(); R.miss++; R.sm = (R.sm || 0) + 1; R.row = 0; [o.n, c.n].forEach(n => { const k = 'w' + st.li + '.' + st.ids[n]; S.stat[k] = (S.stat[k] || 0) + 1; }); }
@@ -393,13 +412,13 @@ function play() {
   const others = (list, col, n, not) => shuffle(list.map(x => x[col]).filter((x, i, a) => x !== not && a.indexOf(x) === i)).slice(0, n);
   if (st.k === 'pickSv') {
     stage.innerHTML = `${ask}<div class="prompt">${esc(en)}</div>`; stage.append(spk('', () => chain(() => sayEn(en))));
-    choose(shuffle([sv, ...others(D.levels[st.li].words, 1, 3, sv)]), sv, true); chain(lead, () => sayEn(en));
+    choose(shuffle([sv, ...others(D.levels[st.li].words.filter(w => !shares(w[1], sv)), 1, 3, sv)]), sv, true); chain(lead, () => sayEn(en));
   } else if (st.k === 'hear') {
     stage.innerHTML = ask; stage.append(spk('huge', () => chain(() => sayEn(en))));
     choose(shuffle([en, ...others(D.levels[st.li].words, 0, 3, en)]), en, true); chain(lead, () => sayEn(en));
   } else if (st.k === 'pickEn') {
     stage.innerHTML = `${ask}<div class="prompt">${esc(sv)}</div>`;
-    choose(shuffle([en, ...others(D.levels[st.li].words, 0, 5, en)]), en, true); chain(lead, svWord);
+    choose(shuffle([en, ...others(D.levels[st.li].words.filter(w => !shares(w[1], sv)), 0, 5, en)]), en, true); chain(lead, svWord);
   } else if (st.k === 'mean') {
     stage.innerHTML = `${ask}<div class="prompt sm">${esc(en)}</div>`; stage.append(spk('', () => chain(() => sayEn(en))));
     choose(shuffle([sv, ...others(D.levels[st.li].sents, 1, 3, sv)]), sv, false); chain(lead, () => sayEn(en));
@@ -422,7 +441,7 @@ function play() {
     const draw = () => { $('#slots').innerHTML = put.map((i, n) => `<button class="tile ${words ? '' : 'l'}" data-n="${n}">${esc(bank[i])}</button>`).join(''); $('#bC').disabled = !put.length;
       on('#slots .tile', el => { if (locked) return; const i = put.splice(+el.dataset.n, 1)[0]; $(`#bank [data-i="${i}"]`).classList.remove('used'); SFX.pop(); draw(); }); };
     on('#bank .tile', el => { if (locked || el.classList.contains('used')) return; el.classList.add('used'); put.push(+el.dataset.i); SFX.pop(); draw(); });
-    $('#bC').onclick = () => { locked = true; const good = put.map(i => bank[i]).join(words ? ' ' : '').toLowerCase() === answer.join(words ? ' ' : '').toLowerCase(); $('#slots').classList.add(good ? 'ok' : 'bad'); $('#bank').style.visibility = 'hidden'; answered(good, false); };
+    $('#bC').onclick = () => { locked = true; const said = put.map(i => bank[i]).join(words ? ' ' : ''), key = answer.join(words ? ' ' : ''), exact = said.toLowerCase() === key.toLowerCase(), good = exact || st.k === 'build' && sameMeaning(said, key, sv); $('#slots').classList.add(good ? 'ok' : 'bad'); $('#bank').style.visibility = 'hidden'; answered(good, false, good && !exact ? said[0].toUpperCase() + said.slice(1) + en.slice(-1) : ''); };
     chain(lead, () => st.k === 'dict' ? sayEn(en) : st.t === 'w' ? svWord() : S.set.sv ? saySv(sv) : 0);
   }
 }
