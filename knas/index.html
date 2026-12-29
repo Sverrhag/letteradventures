@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Knasengelska: lär dig engelska ord och fraser med nyckelpigan Prickan och enhörningen Twinkle.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'">
+<title>Knasengelska</title>
+<meta name="theme-color" content="#ff7ab8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Knasengelska">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:"Fredoka"; src:url("../fonts/Fredoka-latin.woff2") format("woff2"); font-weight:300 700; font-display:swap}
+:root{ --ink:#4a2566; --card:#fff; --line:rgba(110,60,160,.2); --v:min(1vw,1vh); --big:min(44vh,60vw); --pick:min(27vh,27vw) }
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%; margin:0; overflow:hidden; overscroll-behavior:none}
+body{font:600 20px/1.2 "Fredoka","Trebuchet MS",sans-serif; color:var(--ink); background:linear-gradient(#a9dcff,#dff1ff 45%,#ffe3f2 70%,#c9f2bf 70.2%,#a5e39a); user-select:none; -webkit-user-select:none; touch-action:none}
+button{font:inherit; color:inherit; border:0; background:none; padding:0; cursor:pointer; touch-action:none}
+svg{display:block; overflow:visible}
+#main{position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2vh; padding:9vh 2vw 2vh}
+.top{position:fixed; top:max(10px,env(safe-area-inset-top)); left:14px; right:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; z-index:5; pointer-events:none}
+.top>*{pointer-events:auto}
+.rb{width:clamp(54px,11vh,88px); height:clamp(54px,11vh,88px); border-radius:50%; background:var(--card); box-shadow:0 5px 0 var(--line); font-size:clamp(28px,6vh,46px); display:grid; place-items:center; position:relative; flex:none}
+.rb:active{transform:translateY(4px); box-shadow:none}
+.rb.sm{width:44px; height:44px; font-size:20px; opacity:.6}
+.rb b{position:absolute; right:-6px; top:-6px; min-width:30px; height:30px; padding:0 6px; border-radius:20px; background:#ff4f94; color:#fff; font-size:17px; display:grid; place-items:center}
+.rb.lock{filter:grayscale(1); opacity:.55}
+.dots{display:flex; gap:6px; flex:1; justify-content:center}
+.dots i{width:clamp(14px,3vh,24px); height:clamp(14px,3vh,24px); border-radius:50%; background:rgba(255,255,255,.75)}
+.dots i.on{background:var(--c); animation:pop .4s}
+/* the two friends */
+#cast{position:fixed; inset:auto 0 0 0; height:0; z-index:4}
+#cast button{position:absolute; bottom:1vh; width:min(23vh,26vw)}
+#cp{left:1.5vw} #ct{right:1.5vw}
+body[data-talk=sv] .pr, body[data-talk=en] .tw{animation:talk .32s ease-in-out infinite alternate}
+.mouth-o{visibility:hidden}
+body[data-talk=sv] .pr .mouth-o, body[data-talk=en] .tw .mouth-o, .munch .mouth-o{visibility:visible}
+body[data-talk=sv] .pr .mouth-c, body[data-talk=en] .tw .mouth-c, .munch .mouth-c{visibility:hidden}
+.mouth-o{animation:mouth .24s infinite alternate; transform-box:fill-box; transform-origin:center}
+@keyframes mouth{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@keyframes talk{to{transform:translateY(-4%) rotate(-2.5deg)}}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+/* pictures */
+.pic{font-size:var(--p); line-height:1.1; display:grid; place-items:center; grid-auto-flow:column; width:1.25em; height:1.25em; position:relative}
+.pic.two{font-size:calc(var(--p)*.44); width:2.84em; height:2.84em}
+.pic .cnt{display:grid; grid-template-columns:repeat(var(--n),auto); font-size:var(--f); line-height:1.15; place-items:center}
+.pic .dig{position:absolute; right:0; bottom:-.1em; font-size:.34em; color:#ff4f94; -webkit-text-stroke:.22em #fff; paint-order:stroke fill}
+.pic svg{width:1em; height:1em}
+.card{background:var(--card); border-radius:36px; box-shadow:0 8px 0 var(--line); display:grid; place-items:center; position:relative; animation:pop .45s}
+.card.lg{--p:var(--big); padding:1vh}
+.wd{font-size:clamp(18px,4.2vh,36px); text-align:center; line-height:1.15; max-width:58vw}
+.wd small{display:block; font-size:.72em; opacity:.62}
+.row{display:flex; gap:3vw; justify-content:center; flex-wrap:wrap}
+.pickb{--p:var(--pick)} .pickb.card:active{transform:scale(.94)}
+.pickb.no{animation:no .5s; opacity:.45}
+.pickb.yes{animation:yes .7s; box-shadow:0 0 0 10px #6ad895}
+@keyframes no{25%{transform:translateX(-16px) rotate(-6deg)}75%{transform:translateX(16px) rotate(6deg)}}
+@keyframes yes{40%{transform:scale(1.18) rotate(8deg)}70%{transform:rotate(-8deg)}}
+.next{position:fixed; right:calc(min(23vh,26vw) + 3vw); bottom:2vh; width:clamp(74px,16vh,120px); height:clamp(74px,16vh,120px); border-radius:50%; background:#34b562; color:#fff; font-size:clamp(38px,9vh,66px); display:grid; place-items:center; box-shadow:0 7px 0 #22813f; animation:pop .4s, nudge 1.5s 1s infinite; z-index:6}
+@keyframes nudge{50%{transform:scale(1.09)}}
+.finger{position:absolute; right:-4%; bottom:-6%; font-size:min(12vh,16vw); animation:finger .8s infinite alternate; pointer-events:none}
+@keyframes finger{to{transform:translate(-18%,-18%)}}
+/* silly things */
+.prop{position:absolute; font-size:calc(var(--big)*.52); line-height:1; z-index:2; pointer-events:none; left:50%; top:50%; margin:-.5em 0 0 -.6em}
+.k0 .prop{animation:drop 1s cubic-bezier(.3,1.8,.5,1) both} .k0 .pic{animation:wob .5s 5 alternate}
+.k1 .prop{animation:orbit 1.7s linear 2} .k1 .pic{animation:spin 1.2s 2}
+.k2 .prop{animation:side 1.1s 3 alternate} .k2 .pic{animation:hop .45s 7 alternate}
+.k3 .prop{animation:grow 1.2s 3 alternate} .k3 .pic{animation:flip 1.4s 2}
+@keyframes drop{from{transform:translateY(-90vh) rotate(-300deg)}to{transform:translate(30%,-55%)}}
+@keyframes orbit{from{transform:rotate(0) translateX(90%) rotate(0)}to{transform:rotate(360deg) translateX(90%) rotate(-360deg)}}
+@keyframes side{from{transform:translateX(-130%) rotate(-30deg)}to{transform:translateX(130%) rotate(30deg)}}
+@keyframes grow{from{transform:scale(.3)}to{transform:scale(1.25) rotate(20deg)}}
+@keyframes wob{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes hop{to{transform:translateY(-16%) scaleY(1.08)}}
+@keyframes flip{50%{transform:scaleY(-1)}}
+.actor{--p:var(--big)} .actor .pic{animation:wob .4s 9 alternate}
+.speech{position:absolute; right:-24%; top:-8%; background:#fff; border-radius:50%; border:5px solid #ff9ccb; --p:calc(var(--big)*.36); animation:pop .5s; padding:1%}
+.speech .pic{animation:none!important}
+/* bubbles */
+.sea{position:absolute; inset:11vh 0 24vh}
+.bub{position:absolute; --p:min(17vh,19vw); border-radius:50%; background:radial-gradient(circle at 30% 25%,#fff 0 8%,rgba(255,255,255,.55) 20%,rgba(200,225,255,.45) 60%,rgba(255,170,220,.65)); border:3px solid rgba(255,255,255,.9); animation:fl var(--d) ease-in-out infinite alternate; transform:translate(-50%,-50%); padding:1vh}
+.bub.no{opacity:.45} .bub.gone{animation:burst .35s forwards}
+@keyframes fl{from{transform:translate(-50%,-50%) translate(-1.4vw,2.6vh)}to{transform:translate(-50%,-50%) translate(1.4vw,-2.6vh) rotate(5deg)}}
+@keyframes burst{to{transform:translate(-50%,-50%) scale(1.7); opacity:0}}
+/* yes / no */
+.yn{width:clamp(84px,20vh,150px); height:clamp(84px,20vh,150px); font-size:clamp(46px,11vh,84px)}
+.yn.y{background:#c9f5d5}.yn.n{background:#ffd3d8}
+/* little ladybirds */
+.kid{position:relative; width:min(24vh,26vw); padding-bottom:clamp(64px,13vh,104px)}
+.kid .hear{display:block; width:100%}
+.kid.sing svg{animation:wob .22s infinite alternate}
+.kid .ok{position:absolute; bottom:0; left:50%; margin-left:calc(clamp(60px,12vh,96px)/-2); width:clamp(60px,12vh,96px); height:clamp(60px,12vh,96px); border-radius:50%; background:#34b562; color:#fff; font-size:clamp(32px,7vh,54px); display:grid; place-items:center; box-shadow:0 5px 0 #22813f; animation:pop .3s}
+.kid.no{opacity:.4}
+.uni{width:min(46vh,52vw)} .uni.munch{animation:hop .2s 10 alternate} .uni.nope{animation:no .5s}
+.food{--p:min(17vh,20vw); position:relative; z-index:3}
+.food.eat{transition:.45s; opacity:0}
+/* home */
+.lady{position:relative; width:min(88vw,63vh); aspect-ratio:1; margin-top:12vh}
+.lady>.head{position:absolute; left:25%; top:-28%; width:50%; z-index:1; pointer-events:none}
+.wings{position:absolute; inset:0; border-radius:50%; background:linear-gradient(90deg,transparent 49.4%,#3a1230 49.4% 50.6%,transparent 50.6%),radial-gradient(circle at 34% 24%,#ff8f86,#ef3f45 45%,#cf2338); box-shadow:0 10px 0 rgba(90,30,60,.25)}
+.spot{position:absolute; width:18.4%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; background:conic-gradient(#ffd93b var(--m),#3a1230 0); display:grid; place-items:center}
+.spot span{width:84%; height:84%; border-radius:50%; background:#3a1230; display:grid; place-items:center; font-size:min(8.4vw,6.1vh); line-height:1}
+.spot.gold span{background:#ffd93b}
+.spot:active{transform:translate(-50%,-50%) scale(.88)}
+.arc{position:fixed; left:50%; top:2vh; width:min(150vw,170vh); transform:translateX(-50%); z-index:-1}
+.arc path{fill:none; stroke-width:9}
+.arc .off{stroke:rgba(255,255,255,.5)}
+.arc .new{stroke-dasharray:640; animation:draw 1.8s ease-out both}
+@keyframes draw{from{stroke-dashoffset:640}to{stroke-dashoffset:0}}
+.mid.arc{position:static; transform:none; width:min(84vw,100vh)}
+h1{margin:0; font-size:min(13vw,13vh); font-weight:700; color:#e63d86; -webkit-text-stroke:.16em #fff; paint-order:stroke fill; line-height:1}
+.duo{display:flex; align-items:flex-end; gap:3vw}.duo svg{width:min(34vh,36vw)}
+.play{width:min(26vh,34vw); height:min(26vh,34vw); font-size:min(13vh,17vw); position:static}
+/* stickers */
+.stk{line-height:1.15; filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 3px rgba(60,20,90,.45)); display:block}
+.holo{animation:holo 3s linear infinite}
+@keyframes holo{from{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px #ff5fa2) hue-rotate(0)}to{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px #ff5fa2) hue-rotate(360deg)}}
+.choice{font-size:min(26vh,26vw); animation:pop .5s, nudge 2s infinite}
+.page{position:fixed; inset:0 0 clamp(92px,20vh,150px); container-type:size; overflow:hidden}
+.pg0{background:linear-gradient(#a9dcff,#e7f6ff 55%,#a8e59a 55.3%,#7fcf74)}
+.pg1{background:linear-gradient(#8fd6ff,#d8f3ff 40%,#49b7e8 40.3%,#7fd3ee 62%,#ffe6a8 62.4%,#f9d27c)}
+.pg2{background:radial-gradient(circle at 82% 18%,#fff6c4 0 6%,transparent 6.4%),radial-gradient(circle at 20% 30%,#fff 0 .5%,transparent .7%),radial-gradient(circle at 45% 15%,#fff 0 .5%,transparent .7%),radial-gradient(circle at 62% 45%,#fff 0 .5%,transparent .7%),radial-gradient(circle at 12% 65%,#fff 0 .5%,transparent .7%),linear-gradient(#251b5c,#7a4bb5 75%,#ff9fcf)}
+.page .stk,.fly{position:absolute; transform:translate(-50%,-50%); font-size:calc(var(--s)*16cqmin); touch-action:none}
+.page .stk.sel{outline:4px dashed #fff; border-radius:20px}
+.fly{position:fixed; z-index:20; font-size:16vmin; pointer-events:none}
+.tray{position:fixed; inset:auto 0 0; height:clamp(92px,20vh,150px); background:#fff7fb; border-top:6px solid #ff9ccb; display:flex; align-items:center; gap:14px; padding:0 14px; overflow-x:auto; touch-action:pan-x}
+.tray .stk{font-size:clamp(50px,12vh,90px); flex:none; touch-action:pan-x}
+.tools{position:fixed; right:14px; bottom:calc(clamp(92px,20vh,150px) + 12px); display:flex; gap:10px; z-index:6}
+.tabs{display:flex; gap:10px}.tabs .on{box-shadow:0 0 0 5px #ff4f94}
+.conf{position:fixed; top:-12vh; font-size:7vh; z-index:9; pointer-events:none; animation:fall var(--d) linear var(--w) both}
+@keyframes fall{to{transform:translateY(125vh) rotate(500deg)}}
+.gallop{position:fixed; width:min(46vh,46vw); bottom:14vh; left:-50vw; animation:gallop 3.4s linear 2}
+.gallop svg{animation:hop .25s infinite alternate}
+@keyframes gallop{from{left:110vw}to{left:-50vw}}
+/* parents */
+.par{position:fixed; inset:0; background:#fff; color:#33244a; overflow:auto; padding:18px max(18px,4vw) 60px; font:400 17px/1.45 "Fredoka",sans-serif; z-index:30; touch-action:pan-y; user-select:text}
+.par *{touch-action:pan-y}
+.par h2{margin:0 60px 8px 0}.par h3{margin:22px 0 6px}
+.par li{list-style:none; display:flex; gap:10px; align-items:center; padding:5px 0; border-bottom:1px solid #eee5f6}
+.par ul{padding:0; margin:0}.par li span{flex:1}.par li button{font-size:24px; padding:4px 10px}
+.par .x{position:fixed; right:16px; top:14px; background:#f3eafc}
+.hold{position:absolute; inset:-5px; border-radius:50%; background:conic-gradient(#ff4f94 0 100%); z-index:-1; opacity:0}
+.holding .hold{opacity:1; transition:opacity 1.6s}
+@media (orientation:portrait){ :root{--big:min(40vh,66vw); --pick:min(24vh,36vw)} .wd{max-width:88vw} #main{padding-bottom:23vw} body.nocast #main{padding-bottom:2vh}.next{bottom:27vw; right:4vw} .play{bottom:auto} .kid{width:28vw}.row{gap:2.5vw}}
+@media (prefers-reduced-motion:reduce){ .conf{display:none} }
+</style>
+</head>
+<body>
+<div id="main"></div>
+<div id="cast" hidden><button id="cp" aria-label="Prickan"></button><button id="ct" aria-label="Twinkle"></button></div>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
